@@ -7,7 +7,7 @@ misconfigurations:
       resourceNames.
   - id: KSV-0046
     paths:
-      - manifests/infrastructure/agent-access/readonly.yaml
+      - manifests/infrastructure/agent-access/agent-readonly.yaml
     statement: >-
       The wildcard is resources only, with verbs get/list/watch, over named non-core API groups;
       core Secrets stay out of reach. Listing each CRD resource would go stale as charts add them.
