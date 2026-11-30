@@ -8,7 +8,7 @@ SHELL          := /bin/bash
 
 # Local build inputs for the Pi 5. TALOS_SRC must be checked out at TALOS_BRANCH.
 TALOS_SRC      ?= $(HOME)/Code/siderolabs/talos
-TALOS_BRANCH   ?= v1.15.0-beta.0
+TALOS_BRANCH   ?= v1.15.0-beta.1
 # Public packages: Talos pulls the installer anonymously. Pushing needs `docker login`,
 # `podman login` and `crane auth login` against ghcr.io.
 REGISTRY       ?= ghcr.io/barnes-c
@@ -25,8 +25,8 @@ ISCSI_TOOLS_IMAGE      ?= ghcr.io/siderolabs/iscsi-tools:v0.2.0@sha256:5c887effa
 UTIL_LINUX_TOOLS_IMAGE ?= ghcr.io/siderolabs/util-linux-tools:2.42.4@sha256:f7fac0baf758b7f1c19c779c95ac47e9a0c89b69e93b1849cfccdb7fb01e54ba
 
 # Kernel with the RP1 PWM driver, without which the Pi 5 fan never spins. Built from
-# ~/Code/siderolabs/pkgs branch feat/pwm-rp1-fan-v1.15.0-beta.0, see barnes-c/homelab-issues#8.
-PKG_KERNEL     ?= $(REGISTRY)/talos/kernel:v1.15.0-alpha.0-75-g17fdd33-pwmrp1v12
+# ~/Code/siderolabs/pkgs branch feat/pwm-rp1-fan-v1.15.0-beta.1, see barnes-c/homelab-issues#8.
+PKG_KERNEL     ?= $(REGISTRY)/talos/kernel:v1.15.0-alpha.0-90-g888015c-pwmrp1v12
 KERNEL_SUFFIX  ?= -pwmfan
 DOCKER         := /opt/homebrew/bin/docker
 

@@ -2,5 +2,9 @@ cluster:
   etcd:
     advertisedSubnets:
       - 192.168.0.0/16
+    # Without the VIP exclusion, etcd restarts each time the VIP moves and the VIP never settles.
+    listenSubnets:
+      - 192.168.0.0/16
+      - "!192.168.1.10/32"
     extraArgs:
       listen-metrics-urls: http://0.0.0.0:2381
