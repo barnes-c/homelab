@@ -71,6 +71,9 @@ config:
         Name              tail
         Tag               kube.*
         Path              /var/log/containers/*.log
+        # trivy-operator scan jobs print their whole report to stdout; the operator stores it as
+        # a CRD anyway.
+        Exclude_Path      /var/log/containers/scan-*_trivy-system_*.log
         multiline.parser  docker, cri
         Mem_Buf_Limit     5MB
         Skip_Long_Lines   On
@@ -192,6 +195,7 @@ config:
         Port                 3100
         Labels               job=fluent-bit
         Label_Map_Path       /fluent-bit/etc/conf/loki-labels.json
+        Remove_Keys          kubernetes,stream,_p,time
 
     [OUTPUT]
         Name        loki
