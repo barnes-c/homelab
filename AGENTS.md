@@ -87,13 +87,16 @@ both secrets (Keychain items `homelab-tofu-gitlab-token`, `homelab-tofu-state-pa
 
 ## Agent access (read-only, LAN-only)
 
+The agent's environment sets `KUBECONFIG=~/.config/homelab/agent.kubeconfig` and
+`TALOSCONFIG=~/.config/homelab/agent.talosconfig`. Never override them or read `~/.kube` or
+`~/.talos`; if they are unset, stop and ask. Both CLIs need LAN access to the cluster, so run them
+outside any network sandbox.
+
 - **Kubernetes** — ServiceAccount `agent-access/agent` (`view` + `agent-readonly`; no Secrets,
-  exec or writes — keep it that way). The environment already points kubectl at it: run plain
-  `kubectl`, unsandboxed. To rotate the kubeconfig (admin needed), rebuild
+  exec or writes — keep it that way). To rotate the kubeconfig (admin needed), rebuild
   `~/.config/homelab/agent.kubeconfig` from Secret `agent-access/agent-token` (`ca.crt`, `token`),
   server `https://192.168.1.10:6443`; deleting the Secret revokes the old token.
-- **Talos** — `os:reader` client cert pinned by `TALOSCONFIG` in user settings. Never override it
-  or read `~/.talos`. Certs can't be revoked, so keep the TTL short:
+- **Talos** — `os:reader` client cert. Certs can't be revoked, so keep the TTL short:
   `talosctl config new --roles os:reader --crt-ttl 720h ~/.config/homelab/agent.talosconfig`.
 - **Grafana** — `grafana` MCP server (`.mcp.json`), service account `Claude` (Editor), token from
   `GRAFANA_SERVICE_ACCOUNT_TOKEN` in the environment, never in this repo. Dashboards in git are
