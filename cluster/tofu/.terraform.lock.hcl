@@ -88,6 +88,7 @@ provider "registry.opentofu.org/siderolabs/talos" {
     "h1:oa8AotQCzJQJZx0f8ueg42DfycYH3wAJfZcSbPI6tL0=",
     "h1:z98xU9uUGjqxtgjne+0tIX884ZsYTQxWXxHB8w0dHyI=",
     "h1:zzjryYseQVrbRBmwdsDa4TvLOxB4cKYZiT/DmCP2nw0=",
+    "zh:0fa82a384b25a58b65523e0ea4768fa1212b1f5cfc0c9379d31162454fedcc9d",
     "zh:1a2c6cc635eb6b08760281a7bd5589a685213680d9a500a9c7490f0dd29e56e0",
     "zh:1c17704a256b6dbfb9bade3958899def63cf0545600ceaae10616536ae18811f",
     "zh:5d15b99432ca7ad4f22de83dba8209a7177db797e965dbd392ad4c3041defbcf",
