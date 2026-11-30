@@ -1,8 +1,8 @@
-# Coding agents on the LAN (kubeconfig built from claude-token).
+# Coding agents on the LAN (kubeconfig built from agent-token).
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  name: claude
+  name: agent
   namespace: agent-access
 automountServiceAccountToken: false
 ---
@@ -10,10 +10,10 @@ automountServiceAccountToken: false
 apiVersion: v1
 kind: Secret
 metadata:
-  name: claude-token
+  name: agent-token
   namespace: agent-access
   annotations:
-    kubernetes.io/service-account.name: claude
+    kubernetes.io/service-account.name: agent
 type: kubernetes.io/service-account-token
 ---
 apiVersion: rbac.authorization.k8s.io/v1
@@ -26,7 +26,7 @@ roleRef:
   name: view
 subjects:
   - kind: ServiceAccount
-    name: claude
+    name: agent
     namespace: agent-access
 ---
 apiVersion: rbac.authorization.k8s.io/v1
@@ -39,5 +39,5 @@ roleRef:
   name: agent-readonly
 subjects:
   - kind: ServiceAccount
-    name: claude
+    name: agent
     namespace: agent-access
