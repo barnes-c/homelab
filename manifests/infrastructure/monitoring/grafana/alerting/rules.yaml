@@ -57,8 +57,8 @@ alerting:
                   refId: A
                   queryType: instant
                   expr: >-
-                    sum by (client_ip, geo_city, geo_country) (count_over_time({namespace="authentik", container="server"}
-                    |= "authentik.events.models" | json
+                    sum by (client_ip, geo_city, geo_country) (count_over_time(
+                    {namespace="authentik", container="server"} |= "authentik.events.models" | json
                     | action="login" | user_username="akadmin" [10m]))
               - refId: B
                 datasourceUid: __expr__
