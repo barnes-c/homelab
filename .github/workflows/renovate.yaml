@@ -26,6 +26,6 @@ jobs:
       - name: Validate config
         shell: bash
         env:
-          RENOVATE_IMAGE: ghcr.io/renovatebot/renovate:45.5.0@sha256:a02545f35c7762624cab9357ae9f4bea296bd1e5eb8b0ba55e2feb649bad6677
+          RENOVATE_IMAGE: ghcr.io/renovatebot/renovate:45.6.0@sha256:7ade80da764bf37c73da80bed54df334f90b071356e66a374dcf482a1d8dbfdc
         run: |
           docker run --rm -v "$PWD:/work:ro" -w /work --entrypoint renovate-config-validator "$RENOVATE_IMAGE" --strict
