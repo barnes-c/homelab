@@ -57,7 +57,7 @@ alerting:
                   refId: A
                   queryType: instant
                   expr: >-
-                    sum by (client_ip) (count_over_time({namespace="authentik", container="server"}
+                    sum by (client_ip, geo_city, geo_country) (count_over_time({namespace="authentik", container="server"}
                     |= "authentik.events.models" | json
                     | action="login" | user_username="akadmin" [10m]))
               - refId: B
@@ -76,8 +76,10 @@ alerting:
             labels:
               severity: critical
             annotations:
-              # No {{ }} here: the chart runs alerting values through tpl. The IP is a label.
-              summary: akadmin logged in to Authentik
+              summary: >-
+                {{`akadmin logged in to Authentik from {{ $labels.client_ip }}
+                {{- with $labels.geo_city }}, in {{ . }}{{ end }}
+                {{- with $labels.geo_country }}, {{ . }}{{ end }}`}}
               description: >-
                 If this wasn't you, end akadmin's sessions under Directory → Users → akadmin,
                 rotate its password and check the event log for what it did.
