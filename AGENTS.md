@@ -113,3 +113,8 @@ at the start of a task.
 Comment on the issue as work proceeds. Comments are append-only: when something turns out wrong,
 add a comment saying what changed and why — don't edit earlier comments. The body may hold
 current state.
+
+PR and issue numbers overlap across the two repos, so never write a bare `#N` in chat replies:
+link it, `[#386](https://github.com/barnes-c/homelab/pull/386)` or
+`[#92](https://github.com/barnes-c/homelab-issues/issues/92)`. On GitHub (comments, commit
+messages) use `barnes-c/homelab-issues#N`, which GitHub links itself.
