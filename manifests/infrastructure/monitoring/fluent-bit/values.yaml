@@ -177,6 +177,15 @@ config:
         Record      geo_lat          client_ip %{location.latitude}
         Record      geo_lon          client_ip %{location.longitude}
 
+    # Authentik event logs, for the location in the akadmin login alert.
+    [FILTER]
+        Name        geoip2
+        Match       kube.var.log.containers.*_authentik_server-*
+        Database    /geoip/dbip-city-lite.mmdb
+        Lookup_key  client_ip
+        Record      geo_country      client_ip %{country.names.en}
+        Record      geo_city         client_ip %{city.names.en}
+
     [FILTER]
         Name    record_modifier
         Match   kmsg

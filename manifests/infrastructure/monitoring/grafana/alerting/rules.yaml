@@ -42,6 +42,47 @@ alerting:
               description: >-
                 See the Authentik sign-ins row on the Gateway visitors dashboard for client IPs,
                 usernames tried and networks. Context: barnes-c/homelab-issues#41.
+          # akadmin is break-glass only; any successful login is worth an email. One alert per
+          # client IP, resolving 10 minutes after the last login.
+          - uid: authentik-akadmin-login
+            title: Authentik akadmin login
+            condition: B
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: loki
+                model:
+                  refId: A
+                  queryType: instant
+                  expr: >-
+                    sum by (client_ip, geo_city, geo_country) (count_over_time(
+                    {namespace="authentik", container="server"} |= "authentik.events.models" | json
+                    | action="login" | user_username="akadmin" [10m]))
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  refId: B
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator:
+                        type: gt
+                        params: [0]
+            noDataState: OK
+            execErrState: Error
+            for: 0m
+            labels:
+              severity: critical
+            annotations:
+              summary: >-
+                {{`akadmin logged in to Authentik from {{ $labels.client_ip }}
+                {{- with $labels.geo_city }}, in {{ . }}{{ end }}
+                {{- with $labels.geo_country }}, {{ . }}{{ end }}`}}
+              description: >-
+                If this wasn't you, end akadmin's sessions under Directory → Users → akadmin,
+                rotate its password and check the event log for what it did.
       - orgId: 1
         name: certificates
         folder: Alerts
