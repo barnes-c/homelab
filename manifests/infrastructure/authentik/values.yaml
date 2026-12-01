@@ -9,6 +9,8 @@ global:
     - secretRef:
         name: oidc-grafana
     - secretRef:
+        name: oidc-headscale
+    - secretRef:
         name: oidc-immich
     - secretRef:
         name: smtp-credentials
