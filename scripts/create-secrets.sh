@@ -70,6 +70,11 @@ seal ddns porkbun-api-key \
   --from-literal=api-key="$PORKBUN_API_KEY" \
   --from-literal=secret-api-key="$PORKBUN_SECRET_API_KEY"
 
+seal headscale porkbun-api-key \
+  "$MANIFESTS/infrastructure/headscale/porkbun-api-key.yaml" \
+  --from-literal=api-key="$PORKBUN_API_KEY" \
+  --from-literal=secret-api-key="$PORKBUN_SECRET_API_KEY"
+
 seal barnes-biz smtp-credentials \
   "$MANIFESTS/workloads/barnes-biz/smtp-credentials.yaml" \
   --from-literal=SMTP_USER="$SMTP_USER" \

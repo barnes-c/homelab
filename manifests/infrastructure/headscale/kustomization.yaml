@@ -1,0 +1,19 @@
+# Every manifest in this directory must be listed here; unlisted files are not synced.
+# No `namespace:` here: it would also stamp the cluster-scoped IP pool. Each manifest names its own.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - deployment.yaml
+  - network-policy.yaml
+  - oidc.yaml
+  - pool.yaml
+  - porkbun-api-key.yaml
+  - pvc.yaml
+  - service.yaml
+# The hashed name rolls the pod when the config or the policy changes.
+configMapGenerator:
+  - name: headscale
+    namespace: headscale
+    files:
+      - config.yaml
+      - policy.hujson

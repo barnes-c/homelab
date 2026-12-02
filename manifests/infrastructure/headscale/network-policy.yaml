@@ -1,0 +1,54 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: headscale
+  namespace: headscale
+spec:
+  endpointSelector: {}
+  ingress:
+    # Tailscale clients, from the internet (Freebox forward), the LAN and hairpinned nodes.
+    - fromEntities:
+        - all
+      toPorts:
+        - ports:
+            - port: "8443"
+              protocol: TCP
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: monitoring
+            app.kubernetes.io/name: prometheus
+      toPorts:
+        - ports:
+            - port: "9090"
+              protocol: TCP
+  egress:
+    # The DNS rule sends lookups through Cilium's proxy, which is what lets toFQDNs work.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
+    # OIDC (loops back through the public IP), the challenge provider, ACME and the DERP map.
+    - toFQDNs:
+        - matchName: auth.barnes.biz
+        - matchName: api.porkbun.com
+        - matchName: acme-v02.api.letsencrypt.org
+        - matchName: controlplane.tailscale.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+    # The DNS-01 propagation check asks Quad9 (dns.challenge.resolvers) and then Porkbun's
+    # nameservers directly, bypassing kube-dns, so toFQDNs can't name them.
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
