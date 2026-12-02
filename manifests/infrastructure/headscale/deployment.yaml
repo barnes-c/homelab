@@ -1,0 +1,106 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: headscale
+  namespace: headscale
+spec:
+  # SQLite on an RWO volume: a single instance, the old pod stops first.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: headscale
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: headscale
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: headscale
+          # Built from barnes-c/headscale dns-porkbun-homelab until upstream ships the provider.
+          # See barnes-c/homelab-issues#98.
+          image: ghcr.io/barnes-c/headscale:porkbun-772ad9b7@sha256:e6782f11fdf6bfbee744d29b45e850a79a27126f6d595f9b254c27904e466938
+          args: ["serve"]
+          ports:
+            - name: https
+              containerPort: 8443
+            - name: metrics
+              containerPort: 9090
+          env:
+            - name: HEADSCALE_OIDC_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: headscale-oidc
+                  key: client-id
+          # TCP only: the TLS listener answers no handshake without SNI, which kubelet doesn't send.
+          startupProbe:
+            tcpSocket:
+              port: 8443
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            tcpSocket:
+              port: 8443
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /metrics
+              port: 9090
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext:
+            runAsUser: 65532
+            runAsGroup: 65532
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: config
+              mountPath: /etc/headscale
+              readOnly: true
+            - name: data
+              mountPath: /var/lib/headscale
+            # The CLI (`kubectl exec … headscale …`) talks to the server over this socket.
+            - name: run
+              mountPath: /var/run/headscale
+            - name: porkbun
+              mountPath: /run/secrets/porkbun
+              readOnly: true
+            - name: oidc
+              mountPath: /run/secrets/oidc
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: headscale
+        - name: data
+          persistentVolumeClaim:
+            claimName: headscale-data
+        - name: run
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Mi
+        - name: porkbun
+          secret:
+            secretName: porkbun-api-key
+        - name: oidc
+          secret:
+            secretName: headscale-oidc
+            items:
+              - key: client-secret
+                path: client-secret

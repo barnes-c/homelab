@@ -1,0 +1,44 @@
+# Headscale 0.30 (main + the porkbun provider). Every key: `headscale generate config`.
+server_url: https://headscale.barnes.biz:8443
+listen_addr: 0.0.0.0:8443
+metrics_listen_addr: 0.0.0.0:9090
+disable_check_updates: true
+
+log:
+  format: json
+
+policy:
+  mode: file
+  path: /etc/headscale/policy.hujson
+
+dns:
+  magic_dns: true
+  base_domain: ts.barnes.biz
+  # Devices keep their own resolvers; MagicDNS still answers for ts.barnes.biz.
+  override_local_dns: false
+  # Node certificates (tailscale cert, which Rex needs): challenge records go into barnes.biz.
+  certificates:
+    enabled: true
+    zone: barnes.biz
+  challenge:
+    provider:
+      name: porkbun
+      api_key: file:/run/secrets/porkbun/api-key
+      api_secret_key: file:/run/secrets/porkbun/secret-api-key
+
+# Headscale's own certificate, through the same Porkbun DNS-01 provider; no port 80 needed.
+tls:
+  acme:
+    hostname: headscale.barnes.biz
+    challenge_type: DNS-01
+
+oidc:
+  # Registered nodes keep working while Authentik is down.
+  only_start_if_oidc_is_available: false
+  issuer: https://auth.barnes.biz/application/o/headscale/
+  # client_id comes from HEADSCALE_OIDC_CLIENT_ID.
+  client_secret: file:/run/secrets/oidc/client-secret
+  allowed_groups:
+    - Headscale Users
+  pkce:
+    enabled: true

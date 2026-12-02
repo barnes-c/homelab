@@ -1,0 +1,46 @@
+# Reads this app's OIDC client from the authentik namespace;
+# see manifests/infrastructure/authentik/oidc-client-readers.yaml.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: authentik-oidc-reader
+  namespace: headscale
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: authentik
+  namespace: headscale
+spec:
+  provider:
+    kubernetes:
+      remoteNamespace: authentik
+      server:
+        caProvider:
+          type: ConfigMap
+          name: kube-root-ca.crt
+          key: ca.crt
+      auth:
+        serviceAccount:
+          name: authentik-oidc-reader
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: headscale-oidc
+  namespace: headscale
+spec:
+  secretStoreRef:
+    kind: SecretStore
+    name: authentik
+  target:
+    name: headscale-oidc
+  data:
+    - secretKey: client-id
+      remoteRef:
+        key: oidc-headscale
+        property: HEADSCALE_CLIENT_ID
+    - secretKey: client-secret
+      remoteRef:
+        key: oidc-headscale
+        property: HEADSCALE_CLIENT_SECRET

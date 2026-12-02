@@ -1,0 +1,36 @@
+# Not behind the public Gateway: Envoy there can't pass the tailscale-control-protocol upgrade, and
+# a TLS passthrough listener next to its catch-all HTTPS one drops both. See barnes-c/homelab-issues#98.
+apiVersion: v1
+kind: Service
+metadata:
+  name: headscale
+  namespace: headscale
+  labels:
+    app.kubernetes.io/name: headscale
+spec:
+  type: LoadBalancer
+  selector:
+    app.kubernetes.io/name: headscale
+  ports:
+    # Same port as the Freebox forward, so LAN and internet clients use one server_url.
+    - name: https
+      port: 8443
+      targetPort: 8443
+      protocol: TCP
+---
+# Separate from the LoadBalancer so the metrics port isn't exposed on .204.
+apiVersion: v1
+kind: Service
+metadata:
+  name: headscale-metrics
+  namespace: headscale
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "9090"
+spec:
+  selector:
+    app.kubernetes.io/name: headscale
+  ports:
+    - name: metrics
+      port: 9090
+      targetPort: 9090
