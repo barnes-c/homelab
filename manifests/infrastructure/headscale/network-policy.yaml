@@ -44,8 +44,17 @@ spec:
         - ports:
             - port: "443"
               protocol: TCP
-    # The DNS-01 propagation check asks Quad9 (dns.challenge.resolvers) and then Porkbun's
-    # nameservers directly, bypassing kube-dns, so toFQDNs can't name them.
+    # dns.challenge.resolvers: finds the zone's nameservers for the DNS-01 check.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: dns
+            app.kubernetes.io/name: unbound
+      toPorts:
+        - ports:
+            - port: "5335"
+              protocol: ANY
+    # The DNS-01 propagation check then asks Porkbun's nameservers directly, bypassing
+    # kube-dns, so toFQDNs can't name them.
     - toEntities:
         - world
       toPorts:

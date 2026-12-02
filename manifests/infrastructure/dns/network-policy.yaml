@@ -71,6 +71,10 @@ spec:
     - fromEndpoints:
         - matchLabels:
             app.kubernetes.io/name: blocky
+        # Headscale's DNS-01 zone lookups.
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: headscale
+            app.kubernetes.io/name: headscale
       toPorts:
         - ports:
             - port: "5335"
