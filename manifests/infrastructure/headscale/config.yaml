@@ -21,6 +21,7 @@ dns:
     enabled: true
     zone: barnes.biz
   challenge:
+    resolvers: ["unbound.dns.svc.cluster.local:5335"]
     provider:
       name: porkbun
       api_key: file:/run/secrets/porkbun/api-key
