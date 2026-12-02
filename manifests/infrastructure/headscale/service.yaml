@@ -7,6 +7,9 @@ metadata:
   namespace: headscale
   labels:
     app.kubernetes.io/name: headscale
+  annotations:
+    # LAN clients resolve barnes.biz through k8s-gateway, which only knows names it is told.
+    coredns.io/hostname: headscale.barnes.biz
 spec:
   type: LoadBalancer
   selector:

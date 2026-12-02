@@ -4,10 +4,11 @@ image:
   tag: 1.8.2@sha256:e7d334bc486fc78e2f2366da2029b7308240d500330e85d2367d4d9cc46a5e52
 
 domain: barnes.biz
-watchedResources: ["HTTPRoute"]
+# Service: LoadBalancers outside the Gateway, named by their coredns.io/hostname annotation.
+watchedResources: ["HTTPRoute", "Service"]
 ttl: 60
 
-# Only Blocky queries this; barnes.biz names without an HTTPRoute don't exist, so no forward here.
+# Only Blocky queries this; barnes.biz names without an HTTPRoute or Service don't exist, so no forward here.
 extraZonePlugins:
   - name: errors
   - name: health
