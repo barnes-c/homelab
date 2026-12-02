@@ -38,16 +38,19 @@ spec:
                 secretKeyRef:
                   name: headscale-oidc
                   key: client-id
-          # TCP only: the TLS listener answers no handshake without SNI, which kubelet doesn't send.
+          # Not via 8443: the TLS listener needs SNI, which kubelet doesn't send, and a tcpSocket
+          # probe logs a handshake error each time. See barnes-c/homelab-issues#100.
           startupProbe:
-            tcpSocket:
-              port: 8443
+            exec:
+              command: ["headscale", "health"]
             periodSeconds: 5
+            timeoutSeconds: 5
             failureThreshold: 60
           readinessProbe:
-            tcpSocket:
-              port: 8443
+            exec:
+              command: ["headscale", "health"]
             periodSeconds: 10
+            timeoutSeconds: 5
           livenessProbe:
             httpGet:
               path: /metrics
