@@ -10,23 +10,9 @@ spec:
   ingress:
     - fromCIDR:
         - 192.168.1.0/24
-        - 192.168.27.64/27 # Freebox WireGuard clients (routed, not NATed)
-      toPorts:
-        - ports:
-            - port: "5353"
-              protocol: ANY
-    # LAN queries the node holding 192.168.1.203 forwards to a Blocky pod elsewhere arrive source-NATed.
-    - fromEntities:
+      fromEntities:
         - host
         - remote-node
-      toPorts:
-        - ports:
-            - port: "5353"
-              protocol: ANY
-    - fromEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: monitoring
-            app.kubernetes.io/name: prometheus-blackbox-exporter
       toPorts:
         - ports:
             - port: "5353"
