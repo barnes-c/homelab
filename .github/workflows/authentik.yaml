@@ -6,7 +6,6 @@ on:
       - apps/infrastructure/authentik.yaml
       - manifests/infrastructure/authentik/blueprints/**
       - manifests/infrastructure/authentik/values.yaml
-      - scripts/authentik-blueprints.py
       - .github/workflows/authentik.yaml
   push:
     branches: [master]
@@ -23,37 +22,28 @@ jobs:
   blueprints:
     name: authentik blueprints
     runs-on: ubuntu-26.04
+    env:
+      BLUEPRINTS: manifests/infrastructure/authentik/blueprints
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Apply the blueprints to a throwaway authentik
+      - name: Read the deployed image and the !Env names
+        id: inputs
         shell: bash
-        env:
-          POSTGRES_IMAGE: docker.io/library/postgres:17.11-trixie@sha256:ff87138949ad9a46f32ff23bd6852b52ce024a13dffe9b4087be98292cdd3b4f
-          BLUEPRINTS: manifests/infrastructure/authentik/blueprints
         run: |
           values=manifests/infrastructure/authentik/values.yaml
-          image="$(yq '.global.image.repository + ":" + .global.image.tag' "$values")"
-
-          docker network create authentik
-          docker run -d --name postgres --network authentik \
-            -e POSTGRES_USER=authentik -e POSTGRES_PASSWORD=ci -e POSTGRES_DB=authentik "$POSTGRES_IMAGE"
-
-          env_file="$RUNNER_TEMP/authentik.env"
+          echo "image=$(yq '.global.image.repository + ":" + .global.image.tag' "$values")" >> "$GITHUB_OUTPUT"
           {
-            echo "AUTHENTIK_SECRET_KEY=$(openssl rand -hex 32)"
-            echo AUTHENTIK_POSTGRESQL__HOST=postgres
-            echo AUTHENTIK_POSTGRESQL__USER=authentik
-            echo AUTHENTIK_POSTGRESQL__PASSWORD=ci
-            echo AUTHENTIK_WEB__BASE_URL=https://auth.example.com
+            echo "env<<EOF"
+            echo AUTHENTIK_ERROR_REPORTING__ENABLED=false
             # !Env values only have to exist; each gets its own name since client IDs must be unique.
             grep -ho '!Env [A-Z_][A-Z0-9_]*' "$BLUEPRINTS"/*.yaml | sort -u | awk '{print $2 "=" $2}'
-          } > "$env_file"
+            echo EOF
+          } >> "$GITHUB_OUTPUT"
 
-          until docker exec postgres pg_isready -h 127.0.0.1 -U authentik; do sleep 1; done
-
-          docker run --rm --network authentik --env-file "$env_file" --entrypoint python "$image" \
-            -m lifecycle.migrate 2>&1 | grep -v '^{'
-          docker run --rm -i --network authentik --env-file "$env_file" \
-            -v "$PWD/$BLUEPRINTS:/blueprints/custom:ro" "$image" shell \
-            < scripts/authentik-blueprints.py 2>&1 | grep -v '^{'
+      # Fork with the env input until upstream releases it. See barnes-c/homelab-issues#107.
+      - uses: barnes-c/action-setup-authentik@9750b30106d63ddc59b633344b011bdf0cf1ea5a
+        with:
+          version: ${{ steps.inputs.outputs.image }}
+          blueprints_path: ${{ env.BLUEPRINTS }}
+          env: ${{ steps.inputs.outputs.env }}
