@@ -29,3 +29,30 @@ jobs:
       - run: tofu fmt -check -recursive
       - run: tofu init -input=false -backend=false
       - run: tofu validate
+
+  machine-config:
+    name: Talos machine configs
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cluster/tofu/validate
+    env:
+      TF_VAR_state_passphrase: throwaway-ci-state
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_wrapper: false
+      - run: tofu init -input=false -lockfile=readonly
+      - run: tofu apply -input=false -auto-approve
+      - name: Validate with the talosctl the nodes run
+        shell: bash
+        run: |
+          image="ghcr.io/siderolabs/talosctl:$(tofu output -raw talos_image_version)"
+          out="$RUNNER_TEMP/machine-configs"
+          mkdir -p "$out"
+          tofu output -json machine_configurations > "$out/all.json"
+          for node in $(jq -r 'keys[]' "$out/all.json"); do
+            jq -r --arg n "$node" '.[$n]' "$out/all.json" > "$out/$node.yaml"
+            docker run --rm -v "$out:/work:ro" -w /work "$image" validate --config "$node.yaml" --mode metal --strict
+          done
