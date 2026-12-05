@@ -349,3 +349,86 @@ alerting:
             annotations:
               summary: A CronJob has gone more than 3 schedule intervals without a successful run
               description: "Context: barnes-c/homelab-issues#79."
+      - orgId: 1
+        name: blackbox
+        folder: Alerts
+        interval: 1m
+        rules:
+          - uid: probe-down
+            title: Probe target down
+            condition: B
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 300
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: A
+                  instant: true
+                  expr: min by (instance) (probe_success)
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  refId: B
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator:
+                        type: lt
+                        params: [1]
+            # No data means the exporter or its scrape is gone, so nothing is probed at all.
+            noDataState: Alerting
+            execErrState: Error
+            for: 5m
+            labels:
+              severity: critical
+            annotations:
+              summary: A blackbox probe target has failed for 5 minutes
+              description: >-
+                probe_dns_lookup_time_seconds, probe_http_status_code and probe_ssl_earliest_cert_expiry
+                show which phase fails. Context: barnes-c/homelab-issues#92.
+      - orgId: 1
+        name: cilium
+        folder: Alerts
+        interval: 1m
+        rules:
+          # The CRD schema doesn't encode Cilium's rule checks, so the API server accepts these
+          # and only the agents reject them. See barnes-c/homelab-issues#93.
+          - uid: cilium-policy-rejected
+            title: Cilium rejected a network policy
+            condition: B
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 900
+                  to: 0
+                datasourceUid: loki
+                model:
+                  refId: A
+                  queryType: instant
+                  expr: >-
+                    sum by (k8sNamespace, ciliumNetworkPolicyName)
+                    (count_over_time({namespace="kube-system", container="cilium-agent"}
+                    |= "Unable to add CiliumNetworkPolicy" | json [15m]))
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  refId: B
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator:
+                        type: gt
+                        params: [0]
+            noDataState: OK
+            execErrState: Error
+            for: 0m
+            labels:
+              severity: warning
+            annotations:
+              summary: Cilium rejected a CiliumNetworkPolicy, so it is not enforced as written
+              description: >-
+                kubectl get cnp -A shows it with VALID False. A rejected update keeps the last valid
+                version enforced: roll back by deleting the policy, not by restoring an invalid spec.
+                Context: barnes-c/homelab-issues#93.
