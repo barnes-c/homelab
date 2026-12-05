@@ -1,0 +1,49 @@
+---
+name: authentik
+on:
+  pull_request:
+    paths: &paths
+      - apps/infrastructure/authentik.yaml
+      - manifests/infrastructure/authentik/blueprints/**
+      - manifests/infrastructure/authentik/values.yaml
+      - .github/workflows/authentik.yaml
+  push:
+    branches: [master]
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: authentik-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  blueprints:
+    name: authentik blueprints
+    runs-on: ubuntu-26.04
+    env:
+      BLUEPRINTS: manifests/infrastructure/authentik/blueprints
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Read the deployed image and the !Env names
+        id: inputs
+        shell: bash
+        run: |
+          values=manifests/infrastructure/authentik/values.yaml
+          echo "image=$(yq '.global.image.repository + ":" + .global.image.tag' "$values")" >> "$GITHUB_OUTPUT"
+          {
+            echo "env<<EOF"
+            echo AUTHENTIK_ERROR_REPORTING__ENABLED=false
+            # !Env values only have to exist; each gets its own name since client IDs must be unique.
+            grep -ho '!Env [A-Z_][A-Z0-9_]*' "$BLUEPRINTS"/*.yaml | sort -u | awk '{print $2 "=" $2}'
+            echo EOF
+          } >> "$GITHUB_OUTPUT"
+
+      # Fork with the env input until upstream releases it. See barnes-c/homelab-issues#107.
+      - uses: barnes-c/action-setup-authentik@9750b30106d63ddc59b633344b011bdf0cf1ea5a
+        with:
+          version: ${{ steps.inputs.outputs.image }}
+          blueprints_path: ${{ env.BLUEPRINTS }}
+          env: ${{ steps.inputs.outputs.env }}

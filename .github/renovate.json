@@ -78,6 +78,16 @@
             "automerge": false
         },
         {
+            "description": "The pinned server image and the proxy outpost must match the chart's authentik version, so they update in the authentik group.",
+            "matchDepNames": [
+                "ghcr.io/goauthentik/server",
+                "ghcr.io/goauthentik/proxy"
+            ],
+            "groupName": "authentik",
+            "separateMultipleMinor": true,
+            "automerge": false
+        },
+        {
             "description": "Longhorn only supports upgrading one minor at a time, and preUpgradeChecker is off under ArgoCD, so nothing in-cluster blocks a skipped minor. See barnes-c/homelab-issues#57.",
             "matchManagers": [
                 "argocd"
