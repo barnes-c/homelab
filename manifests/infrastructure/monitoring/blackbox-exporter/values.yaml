@@ -4,6 +4,11 @@ podSecurityContext:
   seccompProfile:
     type: RuntimeDefault
 
+dnsPolicy: None
+dnsConfig:
+  nameservers:
+    - 192.168.1.203
+
 extraArgs:
   - --log.format=json
 
