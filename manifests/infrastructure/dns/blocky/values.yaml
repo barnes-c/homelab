@@ -78,10 +78,10 @@ configMaps:
             strategy: fast
           groups:
             default:
-              - tcp+udp:unbound.dns.svc.cluster.local:5335
+              - tcp+udp:10.101.92.25:5335
         conditional:
           mapping:
-            barnes.biz: tcp+udp:k8s-gateway.dns.svc.cluster.local:53
+            barnes.biz: tcp+udp:10.98.198.157:53
         rebindingProtection:
           enable: true
           allowedDomains:
