@@ -17,6 +17,8 @@ global:
 
 authentik:
   disable_update_check: true
+  web:
+    base_url: https://auth.barnes.biz
   outposts:
     disable_embedded_outpost: true
   secret_key: ""
