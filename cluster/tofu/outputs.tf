@@ -8,12 +8,6 @@ output "disk_images" {
   value       = { for k, v in data.talos_image_factory_urls.schematic : k => v.urls.disk_image }
 }
 
-output "kubeconfig" {
-  description = "kubeconfig for the cluster"
-  value       = talos_cluster_kubeconfig.cluster.kubeconfig_raw
-  sensitive   = true
-}
-
 output "node_ips" {
   description = "Node hostname to IP"
   value       = { for k, v in var.nodes : k => v.ip }
