@@ -68,14 +68,6 @@ resource "talos_cluster" "cluster" {
   depends_on = [talos_machine.node]
 }
 
-resource "talos_cluster_kubeconfig" "cluster" {
-  client_configuration = talos_machine_secrets.cluster.client_configuration
-  node                 = local.bootstrap_ip
-  endpoint             = local.bootstrap_ip
-
-  depends_on = [talos_cluster.cluster]
-}
-
 ephemeral "talos_cluster_kubeconfig" "cluster" {
   cluster_name    = var.cluster_name
   endpoint        = "https://${var.cluster_vip}:6443"
@@ -84,5 +76,6 @@ ephemeral "talos_cluster_kubeconfig" "cluster" {
 
 # A fresh cluster takes two applies: -target=talos_cluster.cluster first, since the providers'
 # kubeconfig is built from machine secrets that don't exist until then; restore the sealed-secrets
-# keys before the second. talos_cluster waits for etcd/apid/kubelet, not the API server.
+# keys (kubeconfig from `talosctl kubeconfig`) before the second. talos_cluster waits for
+# etcd/apid/kubelet, not the API server.
 # See barnes-c/homelab-issues#80.
