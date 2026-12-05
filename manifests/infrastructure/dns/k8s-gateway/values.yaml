@@ -22,7 +22,6 @@ extraZonePlugins:
 
 service:
   type: ClusterIP
-  clusterIP: 10.98.198.157
   port: 53
   useTcp: true
 

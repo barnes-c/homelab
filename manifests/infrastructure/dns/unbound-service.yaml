@@ -5,8 +5,6 @@ metadata:
   name: unbound
   namespace: dns
 spec:
-  # Pinned: Blocky addresses Unbound by IP, so its upstream doesn't depend on CoreDNS. See barnes-c/homelab-issues#102.
-  clusterIP: 10.101.92.25
   selector:
     app.kubernetes.io/name: unbound
   ports:
