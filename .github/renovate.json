@@ -78,8 +78,9 @@
             "automerge": false
         },
         {
-            "description": "Outposts must run the same version as authentik, so the standalone proxy outpost updates in the authentik group.",
+            "description": "The pinned server image and the proxy outpost must match the chart's authentik version, so they update in the authentik group.",
             "matchDepNames": [
+                "ghcr.io/goauthentik/server",
                 "ghcr.io/goauthentik/proxy"
             ],
             "groupName": "authentik",
