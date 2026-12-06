@@ -1,0 +1,25 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: blackbox-exporter-external
+  namespace: monitoring
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: monitoring-blackbox-exporter-external
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: prometheus
+      toPorts:
+        - ports:
+            - port: "9115"
+              protocol: TCP
+  egress:
+    # ch-zrh-wg-003; also pinned in blackbox-exporter-external/values.yaml. Change both.
+    - toCIDR:
+        - 193.32.127.72/32
+      toPorts:
+        - ports:
+            - port: "51820"
+              protocol: UDP
