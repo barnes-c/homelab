@@ -87,10 +87,61 @@ scrapeConfigs:
           - https://auth.barnes.biz/-/health/ready/
           - https://argo.barnes.biz/healthz
           - https://monitoring.barnes.biz/api/health
+          - https://tv.barnes.biz/health
+          # /api/v1/status hangs on a version check its egress policy blocks.
+          - https://tv-add.barnes.biz/api/v1/settings/public
+          - https://headscale.barnes.biz:8443/health
+      - targets:
+          - https://sonarr.barnes.biz
+          - https://radarr.barnes.biz
+          - https://prowlarr.barnes.biz
+          - https://bazarr.barnes.biz
+          - https://qbittorrent.barnes.biz
+        labels:
+          module: http_outpost_redirect
+      - targets:
+          - 192.168.1.203:53
+        labels:
+          module: dns_private
+      - targets:
+          - 192.168.1.203:53
+        labels:
+          module: dns_recursive
     relabel_configs:
+      - source_labels: [module]
+        regex: (.+)
+        target_label: __param_module
       - source_labels: [__address__]
         target_label: __param_target
       - source_labels: [__param_target]
         target_label: instance
       - target_label: __address__
         replacement: blackbox-exporter.monitoring.svc.cluster.local:9115
+  blackbox-external:
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets:
+          - https://barnes.biz
+          - https://www.barnes.biz
+          - https://blog.barnes.biz
+          - https://comments.barnes.biz/web/embed.js
+          - https://stats.barnes.biz/count.js
+          - https://img.barnes.biz/api/server/ping
+          - https://auth.barnes.biz/-/health/ready/
+          - https://headscale.barnes.biz:8443/health
+      - targets:
+          - https://am.i.mullvad.net/connected
+        labels:
+          module: http_mullvad_connected
+    relabel_configs:
+      - source_labels: [module]
+        regex: (.+)
+        target_label: __param_module
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter-external.monitoring.svc.cluster.local:9115

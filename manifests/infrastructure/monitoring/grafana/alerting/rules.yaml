@@ -366,7 +366,7 @@ alerting:
                 model:
                   refId: A
                   instant: true
-                  expr: min by (instance) (probe_success)
+                  expr: min by (instance, module) (probe_success{job="blackbox"})
               - refId: B
                 datasourceUid: __expr__
                 model:
@@ -388,6 +388,155 @@ alerting:
               description: >-
                 probe_dns_lookup_time_seconds, probe_http_status_code and probe_ssl_earliest_cert_expiry
                 show which phase fails. Context: barnes-c/homelab-issues#92.
+          # Only while the control probe through the tunnel succeeds; otherwise the probe path is
+          # down, not the sites, and external-probe-path-down fires instead.
+          - uid: external-probe-down
+            title: Site unreachable from the internet
+            condition: B
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 300
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: A
+                  instant: true
+                  expr: >-
+                    min by (instance) (probe_success{job="blackbox-external", module=""})
+                    and on () (min(probe_success{job="blackbox-external",
+                    module="http_mullvad_connected"}) == 1)
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  refId: B
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator:
+                        type: lt
+                        params: [1]
+            noDataState: OK
+            execErrState: Error
+            for: 5m
+            labels:
+              severity: critical
+            annotations:
+              summary: A public site has been unreachable from the internet for 5 minutes
+              description: >-
+                Probed through Mullvad, so the request comes in via the home IP. If the LAN probe of
+                the same URL (job blackbox) succeeds, suspect public DNS (Porkbun, ddns), the
+                Freebox port forward or the ISP; if both fail, the Gateway or the app.
+          - uid: external-probe-path-down
+            title: External probe path down
+            condition: B
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 300
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: A
+                  instant: true
+                  expr: >-
+                    min(probe_success{job="blackbox-external", module="http_mullvad_connected"})
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  refId: B
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator:
+                        type: lt
+                        params: [1]
+            # No data means the external exporter or its scrape is gone.
+            noDataState: Alerting
+            execErrState: Error
+            for: 30m
+            labels:
+              severity: warning
+            annotations:
+              summary: The external probes have been blind for 30 minutes
+              description: >-
+                The control probe through Mullvad (am.i.mullvad.net) fails, so site reachability from
+                the internet is unknown. Check the gluetun container of blackbox-exporter-external.
+      - orgId: 1
+        name: workloads
+        folder: Alerts
+        interval: 1m
+        rules:
+          - uid: workload-unavailable
+            title: Workload unavailable
+            condition: B
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: A
+                  instant: true
+                  expr: >-
+                    max by (namespace, deployment) (kube_deployment_status_replicas_unavailable)
+                    or max by (namespace, statefulset)
+                    (kube_statefulset_replicas - kube_statefulset_status_replicas_ready)
+                    or max by (namespace, daemonset) (kube_daemonset_status_number_unavailable)
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  refId: B
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator:
+                        type: gt
+                        params: [0]
+            noDataState: OK
+            execErrState: Error
+            for: 15m
+            labels:
+              severity: critical
+            annotations:
+              summary: A Deployment, StatefulSet or DaemonSet has had unready replicas for 15 minutes
+              description: >-
+                kubectl -n <namespace> describe the workload and its pods: failing readiness probe,
+                Pending (scheduling, volume attach) or CrashLoopBackOff.
+          - uid: scrape-target-down
+            title: Scrape target down
+            condition: B
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: A
+                  instant: true
+                  expr: min by (job, namespace, service, pod, instance) (up)
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  refId: B
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator:
+                        type: lt
+                        params: [1]
+            noDataState: OK
+            execErrState: Error
+            for: 15m
+            labels:
+              severity: warning
+            annotations:
+              summary: A Prometheus scrape target has been down for 15 minutes
+              description: >-
+                The process may be up with only its metrics endpoint failing; check the target's
+                lastError on Prometheus' /targets page.
       - orgId: 1
         name: cilium
         folder: Alerts
