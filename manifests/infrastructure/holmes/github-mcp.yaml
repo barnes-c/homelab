@@ -1,0 +1,65 @@
+# Not the chart's mcpAddons.github: its pod has no securityContext, which `restricted` rejects.
+# Holds no credential: Holmes sends its PAT as a Bearer header on each request.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: github-mcp
+  namespace: holmes
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: github-mcp
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: github-mcp
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsUser: 65532
+        runAsGroup: 65532
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: github-mcp
+          image: ghcr.io/github/github-mcp-server:v1.14.0@sha256:7aaeeec9ae4fe9a736d100c1ff0798f3c219b5009e05f5d3945fcacb13cc196b
+          args:
+            - http
+            - --port=8082
+            # Issues only. issue_write also edits and closes; the PAT can't split create from update.
+            - --tools=get_me,search_issues,list_issues,issue_read,issue_write,add_issue_comment
+          ports:
+            - name: http
+              containerPort: 8082
+          readinessProbe:
+            tcpSocket:
+              port: 8082
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: github-mcp
+  namespace: holmes
+spec:
+  selector:
+    app.kubernetes.io/name: github-mcp
+  ports:
+    - name: http
+      port: 8082
+      targetPort: 8082
