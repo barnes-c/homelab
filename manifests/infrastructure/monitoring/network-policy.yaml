@@ -23,3 +23,23 @@ spec:
         - ports:
             - port: "51820"
               protocol: UDP
+---
+# Ingress only: /probe fetches any URL it is given, so only Prometheus may call it. Egress stays open
+# for the probes.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: blackbox-exporter
+  namespace: monitoring
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: monitoring-blackbox-exporter
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: prometheus
+      toPorts:
+        - ports:
+            - port: "9115"
+              protocol: TCP
