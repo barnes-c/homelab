@@ -49,9 +49,17 @@ locals {
           min_size = v.longhorn_min_size
         }),
       ] : [],
-      length(v.sysfs) > 0 ? [templatefile("${local.patches_dir}/sysfs.yaml.tftpl", { params = v.sysfs })] : [],
+      length(local.sysfs[k]) > 0 ? [templatefile("${local.patches_dir}/sysfs.yaml.tftpl", { params = local.sysfs[k] })] : [],
       v.rp1_ethernet ? [file("${local.patches_dir}/rp1-ethernet.yaml")] : [],
     )
   }
   patches_dir = "${path.module}/patches"
+  # BQL shrinks end0's TX limit to ~3 frames, so a missed TSTART blocks the queue until the 1 s
+  # stall watchdog fires; a 64 KiB floor lets the next send release it. See barnes-c/homelab-issues#91.
+  sysfs = {
+    for k, v in var.nodes : k => merge(
+      v.rp1_ethernet ? { "class.net.end0.queues.tx-0.byte_queue_limits.limit_min" = "65536" } : {},
+      v.sysfs,
+    )
+  }
 }
