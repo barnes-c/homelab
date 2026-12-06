@@ -35,8 +35,6 @@ spec:
       selfHeal: true
     syncOptions:
       - ServerSideApply=true
-      # daily-triage.yaml needs the chart's CRDs, which arrive in the same sync.
-      - SkipDryRunOnMissingResource=true
     retry:
       limit: 5
       refresh: true
