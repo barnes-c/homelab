@@ -56,6 +56,8 @@ prompt UNBOUND_B_WG_KEY      "Mullvad WireGuard private key (unbound-b)"
 prompt UNBOUND_B_WG_ADDRESS  "Mullvad WireGuard address, e.g. 10.x.x.x/32 (unbound-b)" false
 prompt QBT_WG_KEY            "Mullvad WireGuard private key (qbittorrent)"
 prompt QBT_WG_ADDRESS        "Mullvad WireGuard address, e.g. 10.x.x.x/32 (qbittorrent)" false
+prompt MONITORING_WG_KEY     "Mullvad WireGuard private key (blackbox-exporter-external)"
+prompt MONITORING_WG_ADDRESS "Mullvad WireGuard address, e.g. 10.x.x.x/32 (blackbox-exporter-external)" false
 prompt MEDIA_OUTPOST_TOKEN   "Authentik outpost token (Outposts → media → View Deployment Info)"
 echo ""
 echo "=== Sealing secrets ==="
@@ -114,6 +116,11 @@ seal media vpn-wireguard \
   "$MANIFESTS/workloads/media/vpn-wireguard.yaml" \
   --from-literal=wireguard_private_key="$QBT_WG_KEY" \
   --from-literal=wireguard_addresses="$QBT_WG_ADDRESS"
+
+seal monitoring vpn-wireguard \
+  "$MANIFESTS/infrastructure/monitoring/vpn-wireguard.yaml" \
+  --from-literal=wireguard_private_key="$MONITORING_WG_KEY" \
+  --from-literal=wireguard_addresses="$MONITORING_WG_ADDRESS"
 
 seal media authentik-outpost-token \
   "$MANIFESTS/workloads/media/authentik-outpost-token.yaml" \
