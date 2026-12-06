@@ -44,6 +44,10 @@ additionalEnvVars:
   # Otherwise LiteLLM fetches its price list from GitHub at startup.
   - name: LITELLM_LOCAL_MODEL_COST_MAP
     value: "True"
+  # Without it, OPENAI_API_KEY makes Holmes add openai/gpt-5.4 and prefer it for requests that name no
+  # model, such as the operator's checks.
+  - name: MODEL
+    value: default
 
 modelList:
   default:
