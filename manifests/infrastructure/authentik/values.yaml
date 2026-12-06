@@ -114,6 +114,10 @@ postgresql:
       adminPasswordKey: AUTHENTIK_POSTGRESQL__PASSWORD
       userPasswordKey: AUTHENTIK_POSTGRESQL__PASSWORD
   primary:
+    # The volume's only replica is on pi5-cp-01; elsewhere I/O crosses the network and the running
+    # replica blocks draining pi5-cp-01. See barnes-c/homelab-issues#97.
+    nodeSelector:
+      kubernetes.io/hostname: pi5-cp-01
     resources:
       requests:
         cpu: 100m
