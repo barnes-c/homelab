@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: holmes-llm
+  namespace: holmes
+spec:
+  encryptedData:
+    OPENAI_API_KEY: AgBdWr0NhrEr7sDoQ3AUp7zX3tzikK8QGlzD6JWFJmz4+PeM+LsRUtjdh6ST//BFBl9n+cCXr7P5BXZTBSPBzH+FgSiXOQmvIlxgN5tKOwNxHrs835tNuP0IVSDqskm/XvA55B2JaN3EQX5bygKCyyMXgG7rOZkglKZuJyaKeZM2wVIb2gPEUBs+hcotPXxFjAQ68VZKBHZbR/9K+IgUpOyih5EYPh8PzlqPA8Ixp7ULOUbBVea1nyhnKSX8TOXbU0KNV3cT63Gf68r5zxuCsq4DKLfJwR11Mnlofwaaa5FySYsurR0Lfm2w7mHb39fLZEla1YX6RMsyGt7OWoc+f4X4gGd0b5bYgqhRd3sGR8Qfl3HD5hB+1o5aH/L1jo5QI8kBEGNNCxuUJIw7pYlTUXclHemBmBFAb2Qs0wCGAAW5Kl6GM+P68SOj27yWwS7OIRxJl2h/9HTKTiUZaD5WXZ3C9yd+Gkzs1k40rAzn/bBzdONFD/n8vSc/Kr+vNezPyDw6xOcpMJx6qEYalu7ioJpgmQOZTulh1WZ3JWXiYrv3Bihb0yU5xY0tim81FedMuQGKMEl4ojSQznsm4w0PF9Z7N8iP0VeUKFEux1ybz8jfnJJpApWE8u90gqLKV08lq+CTO+fdeCup5TSbgCYzM54CRrAVD31QFzB3SpE/VenJvpcxTWxOWFVK1FVVSEmS/ifTkfE6knCe4opQs9M9KAmJql7yiHUwX0L/
+  template:
+    metadata:
+      name: holmes-llm
+      namespace: holmes
