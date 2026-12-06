@@ -61,6 +61,7 @@ prompt MONITORING_WG_KEY     "Mullvad WireGuard private key (blackbox-exporter-e
 prompt MONITORING_WG_ADDRESS "Mullvad WireGuard address, e.g. 10.x.x.x/32 (blackbox-exporter-external)" false
 prompt MEDIA_OUTPOST_TOKEN   "Authentik outpost token (Outposts → media → View Deployment Info)"
 prompt HOLMES_TS_AUTHKEY     "Headscale pre-auth key (preauthkeys create -u barnes-c --tags tag:holmes-egress -e 24h)"
+prompt HOLMES_LLM_BASE       "AI API base URL, e.g. https://<gateway>/v1 (holmes)" false
 prompt HOLMES_LLM_KEY        "AI API key (holmes)"
 prompt HOLMES_GITHUB_PAT     "GitHub fine-grained PAT (homelab-issues: Issues read/write)"
 echo ""
@@ -140,6 +141,7 @@ seal holmes holmes-api-auth \
 
 seal holmes holmes-llm \
   "$MANIFESTS/infrastructure/holmes/holmes-llm.yaml" \
+  --from-literal=OPENAI_API_BASE="$HOLMES_LLM_BASE" \
   --from-literal=OPENAI_API_KEY="$HOLMES_LLM_KEY"
 
 seal holmes holmes-github \
