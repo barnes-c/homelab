@@ -1,14 +1,6 @@
 // Each user reaches only their own devices. Users are Authentik accounts in "Headscale Users".
 {
-  "tagOwners": {
-    "tag:holmes-egress": ["barnes-c@"],
-  },
-  "hosts": {
-    "mac-work-ts": "100.64.0.4/32",
-  },
   "acls": [
     { "action": "accept", "src": ["autogroup:member"], "dst": ["autogroup:self:*"] },
-    // HolmesGPT's LLM proxy. See barnes-c/homelab-issues#90.
-    { "action": "accept", "src": ["tag:holmes-egress"], "dst": ["mac-work-ts:8888"] },
   ],
 }
