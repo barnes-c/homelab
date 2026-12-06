@@ -1,0 +1,123 @@
+# Probes the public sites from the internet: every connection leaves through Mullvad and comes back
+# in via the home IP, the Freebox forward and the public Gateway.
+fullnameOverride: blackbox-exporter-external
+
+# A WireGuard key must never be live in two pods.
+strategy:
+  type: Recreate
+  rollingUpdate: null
+
+podSecurityContext:
+  seccompProfile:
+    type: RuntimeDefault
+
+# Gluetun's resolver, so targets resolve to the public IP as they do for any outside client.
+dnsPolicy: None
+dnsConfig:
+  nameservers:
+    - 127.0.0.1
+
+extraArgs:
+  - --log.format=json
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    cpu: 100m
+    memory: 128Mi
+
+extraInitContainers:
+  - name: gluetun
+    image: ghcr.io/qdm12/gluetun:v3.41.3@sha256:fa19cc76b2af13d57a8d3dc3066f2ada061b1c761b8aecf989b3877c0486e027
+    restartPolicy: Always
+    env:
+      - name: VPN_SERVICE_PROVIDER
+        value: custom
+      - name: VPN_TYPE
+        value: wireguard
+      - name: VPN_INTERFACE
+        value: wg0
+      # ch-zrh-wg-003; also pinned in ../network-policy.yaml. Change both.
+      - name: WIREGUARD_ENDPOINT_IP
+        value: 193.32.127.72
+      - name: WIREGUARD_ENDPOINT_PORT
+        value: "51820"
+      - name: WIREGUARD_PUBLIC_KEY
+        value: WHsy9kByfDzRtM1V/uDR2BFNUXqouU61vHdHnrgBMzI=
+      - name: FIREWALL_INPUT_PORTS
+        value: "9115,9999"
+      - name: HEALTH_SERVER_ADDRESS
+        value: ":9999"
+      - name: DNS_UPSTREAM_RESOLVERS
+        value: quad9
+      # Lets replies to Prometheus and kubelet leave via eth0; Gluetun's firewall drops them otherwise.
+      # New connections stay limited to Mullvad by the CiliumNetworkPolicy.
+      - name: FIREWALL_OUTBOUND_SUBNETS
+        value: 10.244.0.0/16
+    startupProbe:
+      httpGet:
+        path: /
+        port: 9999
+      periodSeconds: 5
+      failureThreshold: 60
+    livenessProbe:
+      httpGet:
+        path: /
+        port: 9999
+      periodSeconds: 30
+      failureThreshold: 3
+    securityContext:
+      runAsUser: 0
+      runAsGroup: 0
+      runAsNonRoot: false
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+          - ALL
+        add:
+          - CHOWN
+          - NET_ADMIN
+          - NET_RAW
+    resources:
+      requests:
+        cpu: 20m
+        memory: 64Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi
+    volumeMounts:
+      # Gluetun persists its public IP here; with all capabilities dropped it can't write the image's directory.
+      - name: gluetun-tmp
+        mountPath: /tmp/gluetun
+      - name: wireguard
+        mountPath: /run/secrets
+        readOnly: true
+
+extraVolumes:
+  - name: gluetun-tmp
+    emptyDir: {}
+  - name: wireguard
+    secret:
+      secretName: vpn-wireguard
+
+config:
+  modules:
+    http_2xx:
+      prober: http
+      timeout: 10s
+      http:
+        valid_http_versions: ["HTTP/1.1", "HTTP/2.0"]
+        follow_redirects: true
+        fail_if_not_ssl: true
+        preferred_ip_protocol: ip4
+    # Control probe: fails if the tunnel is down or traffic leaves outside Mullvad, so a failure of
+    # the site probes alone means the sites, not the probe path.
+    http_mullvad_connected:
+      prober: http
+      timeout: 10s
+      http:
+        preferred_ip_protocol: ip4
+        fail_if_body_not_matches_regexp:
+          - "^You are connected to Mullvad"
