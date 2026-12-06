@@ -24,7 +24,6 @@ spec:
     - https://postfinance.github.io/kubelet-csr-approver
     - https://porkbun.octabits.io
     - https://prometheus-community.github.io/helm-charts
-    - https://robusta-charts.storage.googleapis.com
   destinations:
     - server: https://kubernetes.default.svc
       namespace: "*"
