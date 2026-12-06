@@ -46,11 +46,11 @@ additionalEnvVars:
     value: "True"
 
 modelList:
-  aigw:
+  default:
     model: openai/glm-5.3-flash-int4
-    api_base: https://aigw.cern.ch/v1
+    api_base: envRef:OPENAI_API_BASE
     api_key: envRef:OPENAI_API_KEY
-    # Not in LiteLLM's registry. The gateway's vLLM serves max_model_len=1048576; 128k keeps each
+    # Not in LiteLLM's registry. The upstream vLLM serves max_model_len=1048576; 128k keeps each
     # investigation small.
     max_tokens: 16384
     custom_args:
