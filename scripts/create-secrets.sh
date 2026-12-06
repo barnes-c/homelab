@@ -59,6 +59,7 @@ prompt QBT_WG_ADDRESS        "Mullvad WireGuard address, e.g. 10.x.x.x/32 (qbitt
 prompt MONITORING_WG_KEY     "Mullvad WireGuard private key (blackbox-exporter-external)"
 prompt MONITORING_WG_ADDRESS "Mullvad WireGuard address, e.g. 10.x.x.x/32 (blackbox-exporter-external)" false
 prompt MEDIA_OUTPOST_TOKEN   "Authentik outpost token (Outposts → media → View Deployment Info)"
+prompt HOLMES_TS_AUTHKEY     "Headscale pre-auth key (preauthkeys create -u barnes-c --tags tag:holmes-egress -e 24h)"
 echo ""
 echo "=== Sealing secrets ==="
 
@@ -125,6 +126,10 @@ seal monitoring vpn-wireguard \
 seal media authentik-outpost-token \
   "$MANIFESTS/workloads/media/authentik-outpost-token.yaml" \
   --from-literal=token="$MEDIA_OUTPOST_TOKEN"
+
+seal holmes holmes-egress-authkey \
+  "$MANIFESTS/infrastructure/holmes/holmes-egress-authkey.yaml" \
+  --from-literal=authkey="$HOLMES_TS_AUTHKEY"
 
 echo ""
 echo "Done. Review the files, then commit and push."

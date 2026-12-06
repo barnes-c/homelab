@@ -1,0 +1,48 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: holmes-egress
+  namespace: holmes
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: holmes-egress
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: holmes
+      toPorts:
+        - ports:
+            - port: "8888"
+              protocol: TCP
+  egress:
+    # The DNS rule sends lookups through Cilium's proxy, which is what lets toFQDNs work.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toEntities:
+        - kube-apiserver
+    - toFQDNs:
+        - matchName: headscale.barnes.biz
+      toPorts:
+        - ports:
+            - port: "8443"
+              protocol: TCP
+    # DERP relays are dialled by IP from the DERP map; WireGuard and STUN go to whatever endpoint
+    # the peer's NAT presents.
+    - toEntities:
+        - world
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "0"
+              protocol: UDP
