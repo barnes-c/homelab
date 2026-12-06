@@ -5,6 +5,12 @@ misconfigurations:
     statement: >-
       Each Role is get on its own OIDC client Secret via resourceNames; the check ignores
       resourceNames.
+  - id: KSV-0113
+    paths:
+      - manifests/infrastructure/holmes/egress.yaml
+    statement: >-
+      Tailscale's state Secret: get/update/patch only on that name via resourceNames, plus create,
+      which can't read existing Secrets.
   - id: KSV-0046
     paths:
       - manifests/infrastructure/agent-access/agent-readonly.yaml
