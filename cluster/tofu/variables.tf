@@ -68,7 +68,8 @@ variable "nodes" {
     # Keys are /sys paths with dots for slashes.
     sysfs = optional(map(string), {})
 
-    # Pi 5 / CM5 (RP1 MAC) only: turns off TX offloads on end0. See barnes-c/homelab-issues#20.
+    # Pi 5 / CM5 (RP1 MAC) only: turns off TX offloads on end0 and sets a BQL floor. See
+    # barnes-c/homelab-issues#20 and barnes-c/homelab-issues#91.
     rp1_ethernet = optional(bool, false)
   }))
 
