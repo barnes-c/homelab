@@ -5,8 +5,12 @@ defaultSettings:
   defaultReplicaCount: "1"
   replicaAutoBalance: disabled
   # Persistent volumes have one replica, so the default (block-if-contains-last-replica)
-  # blocks every drain of pi5-cp-01. This lets it proceed once evicted pods have detached.
+  # blocks every drain of pi5-cp-01. This lets it proceed once evicted pods have detached,
+  # which only happens because their workloads are pinned to pi5-cp-01; otherwise they
+  # reattach elsewhere and keep the replica running. See barnes-c/homelab-issues#97.
   nodeDrainPolicy: allow-if-replica-is-stopped
+  # A stale engine left behind by an engine move otherwise blocks draining its node.
+  orphanResourceAutoDeletion: instance
   # Moves existing volumes onto the new engine after a Longhorn upgrade; otherwise they keep
   # the old one indefinitely. Live upgrades only work from the previous minor, so upgrade
   # Longhorn one minor at a time. See barnes-c/homelab-issues#57.

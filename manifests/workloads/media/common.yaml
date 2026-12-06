@@ -1,4 +1,8 @@
 defaultPodOptions:
+  # The volumes' only replicas are on pi5-cp-01; elsewhere I/O crosses the network and the running
+  # replicas block draining pi5-cp-01. See barnes-c/homelab-issues#97.
+  nodeSelector:
+    kubernetes.io/hostname: pi5-cp-01
   automountServiceAccountToken: false
   enableServiceLinks: false
   securityContext:

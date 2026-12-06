@@ -16,6 +16,10 @@ spec:
       labels:
         app: goatcounter
     spec:
+      # The volume's only replica is on pi5-cp-01; elsewhere I/O crosses the network and the running
+      # replica blocks draining pi5-cp-01. See barnes-c/homelab-issues#97.
+      nodeSelector:
+        kubernetes.io/hostname: pi5-cp-01
       # The Service is named goatcounter, so service links would inject GOATCOUNTER_PORT=tcp://…,
       # which GoatCounter reads as a flag and refuses to start.
       enableServiceLinks: false
