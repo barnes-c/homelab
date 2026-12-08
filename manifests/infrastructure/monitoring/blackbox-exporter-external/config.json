@@ -2,5 +2,5 @@
   "name": "blackbox-exporter-external",
   "repoURL": "https://prometheus-community.github.io/helm-charts",
   "chart": "prometheus-blackbox-exporter",
-  "chartVersion": "12.1.0"
+  "chartVersion": "12.1.1"
 }
