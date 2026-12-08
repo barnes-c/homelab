@@ -1,0 +1,60 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: crowdsec
+  namespace: crowdsec
+spec:
+  endpointSelector: {}
+  ingress:
+    - fromEndpoints:
+        - {}
+  egress:
+    - toEndpoints:
+        - {}
+    # The DNS rule sends lookups through Cilium's proxy, which is what lets toFQDNs work.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: monitoring
+            app.kubernetes.io/name: loki
+      toPorts:
+        - ports:
+            - port: "3100"
+              protocol: TCP
+    # Hub downloads at startup, and the Central API (community blocklist).
+    - toFQDNs:
+        - matchPattern: "*.crowdsec.net"
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+---
+# Separate from the namespace policy so the Gateway reaches only the bouncer, not LAPI on the same
+# port.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: envoy-proxy-bouncer
+  namespace: crowdsec
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: envoy-proxy-bouncer
+  ingress:
+    # ext_authz calls from the Gateway's Envoy carry the ingress identity.
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP

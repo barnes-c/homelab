@@ -1,0 +1,49 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: crowdsec
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: infrastructure
+  sources:
+    - repoURL: https://github.com/barnes-c/homelab
+      targetRevision: master
+      path: manifests/infrastructure/crowdsec
+    - repoURL: https://crowdsecurity.github.io/helm-charts
+      chart: crowdsec
+      targetRevision: 0.24.3
+      helm:
+        releaseName: crowdsec
+        valueFiles:
+          - $values/manifests/infrastructure/crowdsec/crowdsec/values.yaml
+    - repoURL: ghcr.io/kdwils/charts
+      chart: envoy-proxy-bouncer
+      targetRevision: 0.8.5
+      helm:
+        releaseName: envoy-proxy-bouncer
+        valueFiles:
+          - $values/manifests/infrastructure/crowdsec/envoy-proxy-bouncer/values.yaml
+    - repoURL: https://github.com/barnes-c/homelab
+      targetRevision: master
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: crowdsec
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      refresh: true
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m

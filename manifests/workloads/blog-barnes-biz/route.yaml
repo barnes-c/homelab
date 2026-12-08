@@ -18,6 +18,16 @@ spec:
             type: PathPrefix
             value: /
       filters:
+        # CrowdSec bans and WAF. See barnes-c/homelab-issues#109.
+        - type: ExternalAuth
+          externalAuth:
+            protocol: GRPC
+            backendRef:
+              group: ""
+              kind: Service
+              name: envoy-proxy-bouncer
+              namespace: crowdsec
+              port: 8080
         - type: ResponseHeaderModifier
           responseHeaderModifier:
             set:
