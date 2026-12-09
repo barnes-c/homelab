@@ -17,8 +17,8 @@ defaultSettings:
   concurrentAutomaticEngineUpgradePerNodeLimit: "1"
   # No metrics-server, so the CPU/memory usage collectors failed on every scrape. See barnes-c/homelab-issues#99.
   kubernetesMetricsServerMetricsEnabled: false
-  # Fast rebuild only skips snapshots that already have a checksum, and the weekly
-  # integrity cronjob leaves the hourly snapshots (recurringjob-snapshot.yaml) without one.
+  # Fast rebuild only skips snapshots that already have a checksum; without this, a
+  # snapshot (recurringjob-snapshot.yaml) waits for the next integrity cronjob run.
   snapshotDataIntegrityImmediateCheckAfterSnapshotCreation: "true"
   snapshotDataIntegrityCronjob: "0 3 * * *"
   # Only nodes labelled node.longhorn.io/create-default-disk get a disk; with "config" its
