@@ -67,7 +67,8 @@ grafana.ini:
     plugin_admin_enabled: false
     disable_plugins: >-
       cloudwatch,elasticsearch,grafana-postgresql-datasource,influxdb,mssql,mysql,opentsdb,stackdriver,
-      jaeger,zipkin,tempo,grafana-pyroscope-datasource,grafana-exploretraces-app,grafana-pyroscope-app
+      jaeger,zipkin,tempo,grafana-pyroscope-datasource,grafana-exploretraces-app,grafana-pyroscope-app,
+      grafana-assistantonboarding-app
   server:
     domain: monitoring.barnes.biz
     root_url: https://monitoring.barnes.biz
