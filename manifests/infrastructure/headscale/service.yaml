@@ -12,6 +12,7 @@ metadata:
     coredns.io/hostname: headscale.barnes.biz
 spec:
   type: LoadBalancer
+  externalTrafficPolicy: Local
   selector:
     app.kubernetes.io/name: headscale
   ports:
