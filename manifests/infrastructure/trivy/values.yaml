@@ -26,6 +26,7 @@ trivyOperator:
 trivy:
   storageClassName: longhorn-scratch
   timeout: 10m0s
+  ignoreUnfixed: true
   server:
     resources:
       requests:
