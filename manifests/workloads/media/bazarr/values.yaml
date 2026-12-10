@@ -5,6 +5,10 @@ controllers:
         image:
           repository: ghcr.io/home-operations/bazarr
           tag: 1.6.2@sha256:6c40dfa683f767d28d1dc502837ed0a5a57682a84231f03e704e2b3f61b25a46
+        env:
+          HTTP_PROXY: http://qbittorrent.media.svc.cluster.local:8888
+          HTTPS_PROXY: http://qbittorrent.media.svc.cluster.local:8888
+          NO_PROXY: sonarr,radarr,.svc,.cluster.local,localhost,127.0.0.1
         resources:
           requests:
             cpu: 50m
@@ -28,8 +32,3 @@ persistence:
     size: 1Gi
   data:
     existingClaim: media-data
-
-env:
-  HTTP_PROXY: http://qbittorrent.media.svc.cluster.local:8888
-  HTTPS_PROXY: http://qbittorrent.media.svc.cluster.local:8888
-  NO_PROXY: sonarr,radarr,.svc,.cluster.local,localhost,127.0.0.1
