@@ -19,6 +19,8 @@ spec:
       chart: immich
       targetRevision: 0.13.4
       helm:
+        # Until immich-app/immich-charts#428 drops the remote schema $ref. See barnes-c/homelab-issues#116
+        skipSchemaValidation: true
         valueFiles:
           - $values/manifests/workloads/immich/values.yaml
     - repoURL: https://github.com/barnes-c/homelab
