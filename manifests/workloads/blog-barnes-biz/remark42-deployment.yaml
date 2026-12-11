@@ -26,7 +26,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: remark42
-          image: ghcr.io/umputun/remark42:v1.18.0@sha256:00a803ffdde34e8f239eef3e46adbeac44b9ef1a2f366e8b86b413d6908f3ac3
+          image: ghcr.io/umputun/remark42:v1.19.0@sha256:280d40b4d18f61e5ef256740f5ad14630f181f23fabce2f6ce53811b9a20e999
           # Bypass /init.sh: it needs root to chown and su-exec. The server substitutes
           # REMARK_URL into the web assets itself.
           command: ["/srv/remark42", "server"]
