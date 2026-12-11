@@ -16,9 +16,11 @@ spec:
     - https://charts.goauthentik.io
     - https://charts.jetstack.io
     - https://charts.longhorn.io
+    - https://crowdsecurity.github.io/helm-charts
     - https://fluent.github.io/helm-charts
     - ghcr.io/bjw-s-labs/helm
     - ghcr.io/k8s-gateway/charts
+    - ghcr.io/kdwils/charts
     - https://grafana-community.github.io/helm-charts
     - https://piraeus.io/helm-charts
     - https://postfinance.github.io/kubelet-csr-approver
