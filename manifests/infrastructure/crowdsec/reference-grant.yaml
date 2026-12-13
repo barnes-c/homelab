@@ -7,7 +7,16 @@ spec:
   from:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
+      namespace: authentik
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      namespace: barnes-biz
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
       namespace: blog-barnes-biz
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      namespace: immich
   to:
     - group: ""
       kind: Service

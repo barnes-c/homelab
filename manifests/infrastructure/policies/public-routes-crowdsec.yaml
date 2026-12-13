@@ -1,0 +1,36 @@
+# Every public rule that reaches a backend goes through the CrowdSec bouncer; Cilium can't attach
+# ExternalAuth to the Gateway itself. See barnes-c/homelab-issues#109.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: public-routes-crowdsec
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [gateway.networking.k8s.io]
+        apiVersions: ["*"]
+        operations: [CREATE, UPDATE]
+        resources: [httproutes]
+  matchConditions:
+    - name: public
+      expression: >-
+        has(object.spec.parentRefs) && object.spec.parentRefs.exists(p, p.name == 'public' &&
+        (has(p.namespace) ? p.namespace : object.metadata.namespace) == 'gateway')
+  validations:
+    - expression: >-
+        !has(object.spec.rules) || object.spec.rules.all(r,
+        !has(r.backendRefs) || size(r.backendRefs) == 0 ||
+        (has(r.filters) && r.filters.exists(f, f.type == 'ExternalAuth' &&
+        f.externalAuth.backendRef.name == 'envoy-proxy-bouncer' &&
+        has(f.externalAuth.backendRef.namespace) &&
+        f.externalAuth.backendRef.namespace == 'crowdsec')))
+      message: Rules with backendRefs on the public Gateway need the CrowdSec ExternalAuth filter.
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: public-routes-crowdsec
+spec:
+  policyName: public-routes-crowdsec
+  validationActions: [Deny]

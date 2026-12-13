@@ -18,6 +18,14 @@ spec:
             type: PathPrefix
             value: /
       filters:
+        - type: ExternalAuth
+          externalAuth:
+            protocol: GRPC
+            grpc: {}
+            backendRef:
+              name: envoy-proxy-bouncer
+              namespace: crowdsec
+              port: 8080
         - type: ResponseHeaderModifier
           responseHeaderModifier:
             set:

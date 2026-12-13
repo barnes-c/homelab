@@ -18,6 +18,14 @@ spec:
             type: PathPrefix
             value: /
       filters:
+        - type: ExternalAuth
+          externalAuth:
+            protocol: GRPC
+            grpc: {}
+            backendRef:
+              name: envoy-proxy-bouncer
+              namespace: crowdsec
+              port: 8080
         # Envoy appends to a client-sent X-Forwarded-For and remark42 reads its first entry, so
         # without this any client picks the IP remark42 records. See barnes-c/homelab-issues#30.
         - type: RequestHeaderModifier
