@@ -31,6 +31,9 @@ locals {
       enabled       = true
       listenAddress = ""
       tls           = { enabled = false }
+      metrics = {
+        enabled = ["drop:sourceContext=workload|reserved-identity;destinationContext=workload|reserved-identity"]
+      }
     }
 
     logOptions = { format = "json" }
