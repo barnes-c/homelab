@@ -44,8 +44,8 @@ echo "=== Prompting for external credentials ==="
 
 prompt PORKBUN_API_KEY         "Porkbun API key (pk1_...)"
 prompt PORKBUN_SECRET_API_KEY  "Porkbun secret API key (sk1_...)"
-prompt SMTP_USER             "SMTP username (barnes-biz)" false
-prompt SMTP_PASS             "SMTP password (barnes-biz)"
+prompt SMTP_USER             "SMTP username (authentik)" false
+prompt SMTP_PASS             "SMTP password (authentik)"
 prompt ASURA_EMAIL           "Asura Scans email" false
 prompt ASURA_PASSWORD        "Asura Scans password"
 prompt GARMIN_USERNAME       "Garmin Connect email" false
@@ -76,11 +76,6 @@ seal headscale porkbun-api-key \
   "$MANIFESTS/infrastructure/headscale/porkbun-api-key.yaml" \
   --from-literal=api-key="$PORKBUN_API_KEY" \
   --from-literal=secret-api-key="$PORKBUN_SECRET_API_KEY"
-
-seal barnes-biz smtp-credentials \
-  "$MANIFESTS/workloads/barnes-biz/smtp-credentials.yaml" \
-  --from-literal=SMTP_USER="$SMTP_USER" \
-  --from-literal=SMTP_PASS="$SMTP_PASS"
 
 seal authentik smtp-credentials \
   "$MANIFESTS/infrastructure/authentik/smtp-credentials.yaml" \

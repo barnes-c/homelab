@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - deployment.yaml
+  - service.yaml
+  - website-route.yaml
+configMapGenerator:
+  - name: website
+    namespace: barnes-biz
+    files:
+      - site/index.html
+      - site/llms.txt
+      - site/pgp.asc
+      - site/robots.txt
+      - site/security.txt
+  - name: website-nginx
+    namespace: barnes-biz
+    files:
+      - nginx.conf

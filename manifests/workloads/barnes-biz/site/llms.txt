@@ -1,0 +1,15 @@
+# Christopher Barnes
+
+> Cloud Systems Engineer in Geneva, Switzerland. Designs, automates and operates infrastructure
+> with Kubernetes and Terraform. Currently working at CERN.
+
+## Links
+
+- [Blog](https://blog.barnes.biz): articles
+- [GitHub](https://github.com/barnes-c): code, including the homelab this site runs on
+- [LinkedIn](https://www.linkedin.com/in/barnes-c/): work history
+
+## Contact
+
+- Email: contact@barnes.biz
+- PGP key: https://barnes.biz/pgp.asc (DCB8B1CA0F94A83730E063680EC74D286287035F)
