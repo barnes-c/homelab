@@ -51,9 +51,11 @@ spec:
     matchLabels:
       app.kubernetes.io/name: envoy-proxy-bouncer
   ingress:
-    # ext_authz calls from the Gateway's Envoy carry the ingress identity.
+    # ext_authz calls from cilium-envoy time out with only ingress allowed: they arrive as the node.
     - fromEntities:
         - ingress
+        - host
+        - remote-node
       toPorts:
         - ports:
             - port: "8080"
