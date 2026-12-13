@@ -1,0 +1,4 @@
+apiVersion: v1alpha1
+kind: KubeSchedulerConfig
+extraArgs:
+  logging-format: json
