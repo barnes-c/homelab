@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=https://goauthentik.io/blueprints/schema.json
+version: 1
+metadata:
+  name: Superusers from the LAN only
+entries:
+  # Provides default-recovery-flow, found below.
+  - model: authentik_blueprints.metaapplyblueprint
+    attrs:
+      identifiers:
+        name: Recovery with email verification
+      required: true
+
+  # Authentik admin grants Argo CD and with it the cluster, so superusers sign in only from the
+  # LAN or the Freebox WireGuard VPN. The public route overwrites X-Forwarded-For, so a client
+  # can't claim these addresses. See barnes-c/homelab-issues#59.
+  # True means "deny": the policy gates the deny stage below.
+  - model: authentik_policies_expression.expressionpolicy
+    id: superuser-outside-lan
+    identifiers:
+      name: superuser-outside-lan
+    attrs:
+      expression: |
+        user = request.context.get("pending_user")
+        if user is None or not user.is_superuser:
+            return False
+        for network in ("192.168.1.0/24", "192.168.27.64/27"):
+            if ak_client_ip in ip_network(network):
+                return False
+        return True
+
+  - model: authentik_stages_deny.denystage
+    id: deny
+    identifiers:
+      name: superuser-outside-lan-deny
+    attrs:
+      deny_message: Administrators can only sign in from the home network or its VPN.
+
+  # Declared here only to be referenced with !KeyOf (see reputation.yaml for why not !Find).
+  - model: authentik_flows.flow
+    id: authentication
+    identifiers:
+      slug: default-authentication-flow
+  - model: authentik_flows.flow
+    id: recovery
+    identifiers:
+      slug: default-recovery-flow
+
+  # Evaluated when reached, once the pending user is known. After password and MFA (30) and before
+  # login (100), so only someone who passed both learns that the account is an administrator.
+  - model: authentik_flows.flowstagebinding
+    id: authentication-deny
+    identifiers:
+      target: !KeyOf authentication
+      stage: !KeyOf deny
+      order: 90
+    attrs:
+      evaluate_on_plan: false
+      re_evaluate_policies: true
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf authentication-deny
+      policy: !KeyOf superuser-outside-lan
+      order: 0
+
+  # Recovery: right after identification, before the email (20) and the new password (30), so a
+  # superuser's password can't be reset from outside either.
+  - model: authentik_flows.flowstagebinding
+    id: recovery-deny
+    identifiers:
+      target: !KeyOf recovery
+      stage: !KeyOf deny
+      order: 15
+    attrs:
+      evaluate_on_plan: false
+      re_evaluate_policies: true
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf recovery-deny
+      policy: !KeyOf superuser-outside-lan
+      order: 0

@@ -19,6 +19,7 @@ configMapGenerator:
       - blueprints/sessions.yaml
       - blueprints/notifications.yaml
       - blueprints/reputation.yaml
+      - blueprints/admin-lan.yaml
 generatorOptions:
   # values.yaml mounts it by this name, on the worker at /blueprints/custom.
   disableNameSuffixHash: true
