@@ -1,6 +1,15 @@
 # ExternalAuth fails closed, so a missing bouncer takes the protected routes down.
 replicaCount: 2
 
+podSecurityContext:
+  seccompProfile:
+    type: RuntimeDefault
+# The chart drops "all"; Pod Security only accepts "ALL".
+securityContext:
+  capabilities:
+    drop:
+      - ALL
+
 resources:
   requests:
     cpu: 20m

@@ -37,6 +37,12 @@ spec:
     automated:
       prune: true
       selfHeal: true
+    # The CrowdSec image only runs as root (its start scripts write to /etc); the bouncer meets restricted.
+    managedNamespaceMetadata:
+      labels:
+        pod-security.kubernetes.io/enforce: baseline
+        pod-security.kubernetes.io/audit: restricted
+        pod-security.kubernetes.io/warn: restricted
     syncOptions:
       - CreateNamespace=true
       - ServerSideApply=true

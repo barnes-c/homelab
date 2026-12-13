@@ -22,9 +22,8 @@ spec:
         - type: ExternalAuth
           externalAuth:
             protocol: GRPC
+            grpc: {}
             backendRef:
-              group: ""
-              kind: Service
               name: envoy-proxy-bouncer
               namespace: crowdsec
               port: 8080
