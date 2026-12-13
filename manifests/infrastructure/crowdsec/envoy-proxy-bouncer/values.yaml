@@ -1,0 +1,29 @@
+# ExternalAuth fails closed, so a missing bouncer takes the protected routes down.
+replicaCount: 2
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 32Mi
+  limits:
+    cpu: null
+    memory: 128Mi
+
+config:
+  exemptIPs:
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+  bouncer:
+    lapiURL: http://crowdsec-service.crowdsec.svc.cluster.local:8080
+    apiKeySecretRef:
+      name: crowdsec-secrets
+      key: bouncer-api-key
+  waf:
+    enabled: true
+    appSecURL: http://crowdsec-appsec-service.crowdsec.svc.cluster.local:7422
+    apiKeySecretRef:
+      name: crowdsec-secrets
+      key: bouncer-api-key
+    # LAPI bans still apply when AppSec is down.
+    failOpen: true

@@ -1,0 +1,108 @@
+image:
+  repository: docker.io/crowdsecurity/crowdsec
+
+config:
+  parsers:
+    s01-parse:
+      # Format: CiliumGatewayClassConfig gateway/access-logs. The line has no timestamp of its own;
+      # Loki's entry time is in evt.Line.Time.
+      cilium-gateway-logs.yaml: |
+        name: barnes-c/cilium-gateway-logs
+        description: Parse Cilium Gateway (Envoy) JSON access logs
+        filter: |
+          evt.Parsed.program == 'cilium-gateway' &&
+          UnmarshalJSON(evt.Parsed.message, evt.Unmarshaled, 'envoy') in ['', nil] &&
+          evt.Unmarshaled.envoy.client_ip != nil
+        onsuccess: next_stage
+        statics:
+          - meta: log_type
+            value: http_access-log
+          - meta: service
+            value: http
+          - target: evt.StrTime
+            expression: evt.Line.Time.Format('2006-01-02T15:04:05.999999999Z07:00')
+          - meta: source_ip
+            expression: evt.Unmarshaled.envoy.client_ip
+          - meta: target_fqdn
+            expression: evt.Unmarshaled.envoy.authority ?? ''
+          - meta: http_status
+            expression: int(evt.Unmarshaled.envoy.response_code)
+          - meta: http_path
+            expression: evt.Unmarshaled.envoy.path
+          - parsed: request
+            expression: evt.Unmarshaled.envoy.path
+          - parsed: verb
+            expression: evt.Unmarshaled.envoy.method
+          - meta: http_verb
+            expression: evt.Unmarshaled.envoy.method
+          - parsed: http_user_agent
+            expression: evt.Unmarshaled.envoy.user_agent ?? ''
+          - meta: http_user_agent
+            expression: evt.Parsed.http_user_agent
+
+# Both keys come from crowdsec-secrets (ESO Password generator); the chart would otherwise generate them on
+# every render and Argo CD would roll them on each sync.
+secrets:
+  externalSecret:
+    name: crowdsec-secrets
+    csLapiSecretKey: csLapiSecret
+    registrationTokenKey: registrationToken
+
+lapi:
+  env:
+    - name: BOUNCER_KEY_envoy
+      valueFrom:
+        secretKeyRef:
+          name: crowdsec-secrets
+          key: bouncer-api-key
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: null
+      memory: 512Mi
+
+agent:
+  isDeployment: true
+  hostVarLog: false
+  additionalAcquisition:
+    - source: loki
+      url: http://loki.monitoring.svc.cluster.local:3100
+      query: '{namespace="kube-system", container="cilium-envoy"} |= "gateway/public"'
+      labels:
+        type: cilium-gateway
+  env:
+    - name: COLLECTIONS
+      value: crowdsecurity/base-http-scenarios
+    # LAN, pods and the OIDC calls that loop back through the public IP.
+    - name: PARSERS
+      value: crowdsecurity/whitelists
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: null
+      memory: 256Mi
+
+appsec:
+  enabled: true
+  acquisitions:
+    - source: appsec
+      listen_addr: 0.0.0.0:7422
+      path: /
+      appsec_config: crowdsecurity/appsec-default
+      labels:
+        type: appsec
+  # Virtual patches for known CVEs only; the full OWASP CRS blocks normal Immich API traffic.
+  env:
+    - name: COLLECTIONS
+      value: crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: null
+      memory: 256Mi
