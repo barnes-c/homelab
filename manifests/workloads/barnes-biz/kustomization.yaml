@@ -11,6 +11,7 @@ configMapGenerator:
       - site/index.html
       - site/llms.txt
       - site/pgp.asc
+      - site/privacy.html
       - site/robots.txt
       - site/security.txt
   - name: website-nginx

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy · barnes.biz</title>
+    <meta
+      name="description"
+      content="What barnes.biz and blog.barnes.biz process about visitors."
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        font:
+          1rem/1.6 ui-monospace,
+          "SF Mono",
+          Menlo,
+          Consolas,
+          monospace;
+        max-width: 42rem;
+        margin: 10vh auto;
+        padding: 0 1.5rem;
+      }
+      h1,
+      h2 {
+        font-size: 1rem;
+        margin: 2rem 0 0.5rem;
+      }
+      h1 {
+        margin-top: 0;
+      }
+      p,
+      ul {
+        margin: 0 0 1rem;
+      }
+      ul {
+        padding-left: 1.5rem;
+      }
+      a {
+        color: inherit;
+      }
+      footer {
+        font-size: 0.85rem;
+        opacity: 0.7;
+        margin-top: 3rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Privacy</h1>
+      <p>
+        This page explains what happens to your data when you visit barnes.biz
+        and blog.barnes.biz, including its comments (comments.barnes.biz) and
+        visitor statistics (stats.barnes.biz).
+      </p>
+
+      <h2>Who is responsible</h2>
+      <p>
+        Christopher Barnes,
+        <a href="mailto:contact@barnes.biz">contact@barnes.biz</a>
+        (<a href="/pgp.asc">PGP key</a>).
+      </p>
+      <p>
+        No hosting provider, content delivery network, advertiser or analytics
+        company receives your data. Nothing is transferred outside the EU/EEA
+        and Switzerland.
+      </p>
+
+      <h2>Cookies</h2>
+      <p>
+        barnes.biz sets no cookies and runs no scripts. The blog sets cookies
+        only when you sign in to comment (see below). It remembers your
+        light/dark choice in your browser's local storage; that value never
+        leaves your device.
+      </p>
+
+      <h2>Server logs</h2>
+      <p>For every request, the web server records:</p>
+      <ul>
+        <li>your IP address, date and time</li>
+        <li>
+          the address requested (without query parameters), method, status code,
+          size and duration
+        </li>
+        <li>your browser's user agent</li>
+        <li>
+          an approximate location (country and city) derived from the IP address
+          with a local database, without contacting any third party
+        </li>
+      </ul>
+      <p>
+        Purpose: keeping the sites running and secure, for example finding
+        errors and recognising attacks. The logs are deleted automatically after
+        14 days. Legal basis: legitimate interest in secure operation (Art.
+        6(1)(f) GDPR).
+      </p>
+
+      <h2>Protection against attacks</h2>
+      <p>
+        Requests are checked automatically for signs of attacks. IP addresses
+        that show such signs are blocked temporarily. The alert (IP address,
+        rule, time, country and network) is kept for up to 7 days.
+      </p>
+      <p>
+        The IP address, the triggered rule and the time are shared with CrowdSec
+        SAS (France), which combines such reports into a community blocklist. In
+        return, this server receives that blocklist. Legal basis: legitimate
+        interest in network security (Art. 6(1)(f) GDPR, Recital 49).
+      </p>
+
+      <h2>Visitor statistics (blog)</h2>
+      <p>
+        The blog counts page views with a self-hosted
+        <a href="https://www.goatcounter.com">GoatCounter</a>. Each view records
+        the page, the referring page, your browser and operating system, screen
+        size and country (derived from your IP address).
+      </p>
+      <p>
+        No cookies are used, and neither your IP address nor any lasting
+        identifier is stored. To count repeat views within a short visit only
+        once, a hash of your IP address and user agent is held in memory for at
+        most 8 hours and never written to disk. The statistics are kept without
+        time limit; they cannot be traced back to you. Legal basis: legitimate
+        interest in knowing which articles are read (Art. 6(1)(f) GDPR). Content
+        blockers that block stats.barnes.biz stop the counting entirely.
+      </p>
+
+      <h2>Comments (blog)</h2>
+      <p>
+        Comments use a self-hosted
+        <a href="https://remark42.com">remark42</a>. This only applies if you
+        comment. You sign in anonymously with a name of your choice. Stored are
+        that name, a user ID, your comments and votes, and a keyed hash of your
+        IP address (not the address itself).
+      </p>
+      <p>
+        Signing in sets two cookies: <code>JWT</code> keeps you signed in, for
+        up to 200 hours, and <code>XSRF-TOKEN</code> protects against forged
+        requests. Both are needed for commenting to work. Comments are public
+        and stay until you ask me to delete them. Legal basis: your consent by
+        posting (Art. 6(1)(a) GDPR), which you can withdraw at any time by
+        asking for deletion.
+      </p>
+
+      <h2>Links to other sites</h2>
+      <p>
+        Links to GitHub, LinkedIn and others are plain links. Nothing is loaded
+        from those sites until you follow a link; from then on, their privacy
+        policies apply.
+      </p>
+
+      <h2>Your rights</h2>
+      <p>
+        You can ask for access to your data, its correction or deletion, a
+        restriction of its processing, or a copy of it, and you can object to
+        processing based on legitimate interest (Art. 15 to 21 GDPR; the Swiss
+        Federal Act on Data Protection gives similar rights). Write to
+        <a href="mailto:contact@barnes.biz">contact@barnes.biz</a>. Server logs
+        hold only an IP address, so to find your entries I need your IP address
+        and the approximate time of your visit.
+      </p>
+      <p>
+        You also have the right to lodge a complaint with a data protection
+        supervisory authority.
+      </p>
+    </main>
+    <footer>Last updated: 2026-12-13 · <a href="/">barnes.biz</a></footer>
+  </body>
+</html>
