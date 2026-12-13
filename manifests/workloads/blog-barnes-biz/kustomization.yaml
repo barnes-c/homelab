@@ -1,0 +1,23 @@
+# Every manifest in this directory must be listed here; unlisted files are not synced.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - deployment.yaml
+  - goatcounter-admin.yaml
+  - goatcounter-deployment.yaml
+  - goatcounter-pvc.yaml
+  - goatcounter-route.yaml
+  - goatcounter-service.yaml
+  - remark42-deployment.yaml
+  - remark42-jwt.yaml
+  - remark42-pvc.yaml
+  - remark42-route.yaml
+  - remark42-service.yaml
+  - route.yaml
+  - service.yaml
+# The hashed name rolls the pod when the stylesheet changes.
+configMapGenerator:
+  - name: remark42-custom-css
+    namespace: blog-barnes-biz
+    files:
+      - custom.css=remark42-custom.css

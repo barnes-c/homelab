@@ -81,7 +81,15 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /srv/var
+            # Loaded by the widget after its own stylesheet.
+            - name: custom-css
+              mountPath: /srv/web/custom.css
+              subPath: custom.css
+              readOnly: true
       volumes:
         - name: data
           persistentVolumeClaim:
             claimName: remark42-data
+        - name: custom-css
+          configMap:
+            name: remark42-custom-css
