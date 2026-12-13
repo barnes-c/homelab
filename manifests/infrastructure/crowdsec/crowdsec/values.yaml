@@ -42,6 +42,27 @@ config:
             expression: evt.Unmarshaled.envoy.user_agent ?? ''
           - meta: http_user_agent
             expression: evt.Parsed.http_user_agent
+  # JSON logs. The auto_registration block is the chart's default for this key, which setting the
+  # key would otherwise drop.
+  config.yaml.local: |
+    common:
+      log_format: json
+    api:
+      server:
+        auto_registration:
+          enabled: true
+          token: "${REGISTRATION_TOKEN}"
+          allowed_ranges:
+            - "127.0.0.1/32"
+            - "192.168.0.0/16"
+            - "10.0.0.0/8"
+            - "172.16.0.0/12"
+  agent_config.yaml.local: |
+    common:
+      log_format: json
+  appsec_config.yaml.local: |
+    common:
+      log_format: json
 
 # Both keys come from crowdsec-secrets (ESO Password generator); the chart would otherwise generate them on
 # every render and Argo CD would roll them on each sync.
