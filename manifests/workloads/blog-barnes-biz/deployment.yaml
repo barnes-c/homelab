@@ -18,7 +18,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: blog
-          image: ghcr.io/barnes-c/blog:0.2.1@sha256:0e33ed4bb483e60044d790715844d87a20d6b3bb055e2a0f385840fc0b399c09
+          image: ghcr.io/barnes-c/blog:0.3.0@sha256:7c38ebf77c41e9c225674e8a80985ee872b3ddda689dd23a8e440191ad228832
           ports:
             - containerPort: 8080
           resources:
