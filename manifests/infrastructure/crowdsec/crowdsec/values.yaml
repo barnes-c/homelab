@@ -1,6 +1,9 @@
 image:
   repository: docker.io/crowdsecurity/crowdsec
 
+# The default (docker) mounts /var/lib/docker/containers as a hostPath, which baseline rejects.
+container_runtime: containerd
+
 config:
   parsers:
     s01-parse:
