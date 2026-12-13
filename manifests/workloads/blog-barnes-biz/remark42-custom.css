@@ -1,10 +1,12 @@
-/* Matches blog.barnes.biz: monospace, system black/white, no accent colour. Only variables are
-   overridden: rules here would beat every built-in rule (they sit outside remark42's cascade
-   layer), and the "Reply" links reuse the button classes. */
+/* Matches blog.barnes.biz: monospace, system black/white, no accent colour. Mostly variables:
+   rules here beat every built-in rule (they sit outside remark42's cascade layer), and the
+   "Reply" links reuse the button classes, so rules only target classes nothing else shares. */
 :root {
   --font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
+/* The secondary background fills the form's frame, toolbar and button row. Setting it to the page
+   background removes those fills; the form gets a thin line instead, like the blog's code blocks. */
 :root.light {
   --primary-color: 0, 0, 0;
   --primary-brighter-color: 64, 64, 64;
@@ -12,7 +14,7 @@
   --link-hover-color: 64, 64, 64;
   --primary-text-color: 0, 0, 0;
   --primary-background-color: 255, 255, 255;
-  --secondary-background-color: 242, 242, 242;
+  --secondary-background-color: 255, 255, 255;
 }
 
 /* Buttons are white here, so their text (white-color, inverse-text-color) turns black. */
@@ -23,7 +25,13 @@
   --link-hover-color: 204, 204, 204;
   --primary-text-color: 255, 255, 255;
   --primary-background-color: 18, 18, 18;
-  --secondary-background-color: 38, 38, 38;
+  --secondary-background-color: 18, 18, 18;
   --white-color: 0, 0, 0;
   --inverse-text-color: 0, 0, 0;
+}
+
+.comment-form {
+  border: 1px solid rgb(var(--line-color));
+  border-radius: 0;
+  padding: 0.5rem;
 }
