@@ -1,0 +1,29 @@
+/* Matches blog.barnes.biz: monospace, system black/white, no accent colour. Only variables are
+   overridden: rules here would beat every built-in rule (they sit outside remark42's cascade
+   layer), and the "Reply" links reuse the button classes. */
+:root {
+  --font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+:root.light {
+  --primary-color: 0, 0, 0;
+  --primary-brighter-color: 64, 64, 64;
+  --link-color: 0, 0, 0;
+  --link-hover-color: 64, 64, 64;
+  --primary-text-color: 0, 0, 0;
+  --primary-background-color: 255, 255, 255;
+  --secondary-background-color: 242, 242, 242;
+}
+
+/* Buttons are white here, so their text (white-color, inverse-text-color) turns black. */
+:root.dark {
+  --primary-color: 255, 255, 255;
+  --primary-brighter-color: 204, 204, 204;
+  --link-color: 255, 255, 255;
+  --link-hover-color: 204, 204, 204;
+  --primary-text-color: 255, 255, 255;
+  --primary-background-color: 18, 18, 18;
+  --secondary-background-color: 38, 38, 38;
+  --white-color: 0, 0, 0;
+  --inverse-text-color: 0, 0, 0;
+}
