@@ -1,4 +1,5 @@
 Contact: mailto:contact@barnes.biz
-Expires: 2030-12-01T00:00:00.000Z
+Encryption: https://barnes.biz/pgp.asc
+Expires: 2027-12-01T00:00:00.000Z
 Preferred-Languages: en
 Canonical: https://barnes.biz/.well-known/security.txt
