@@ -38,6 +38,8 @@ locals {
 
     logOptions = { format = "json" }
 
+    envoy = { log = { accessLogBufferSize = 32768 } }
+
     resources = { requests = { cpu = "100m", memory = "256Mi" } }
     operator = {
       replicas  = length(local.control_plane_ips) > 1 ? 2 : 1
