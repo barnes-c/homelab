@@ -99,6 +99,13 @@
             "separateMultipleMinor": true
         },
         {
+            "description": "The blog deploys its master branch; its own deps already sit out minimumReleaseAge in the blog repo.",
+            "matchDepNames": [
+                "ghcr.io/barnes-c/blog"
+            ],
+            "minimumReleaseAge": null
+        },
+        {
             "matchManagers": [
                 "argocd"
             ],
