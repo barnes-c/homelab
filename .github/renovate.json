@@ -28,6 +28,16 @@
                 "\"repoURL\":\\s*\"(?<registryUrl>[^\"]+)\",\\s*\"chart\":\\s*\"(?<depName>[^\"]+)\",\\s*\"chartVersion\":\\s*\"(?<currentValue>[^\"]+)\""
             ],
             "datasourceTemplate": "helm"
+        },
+        {
+            "customType": "regex",
+            "managerFilePatterns": [
+                "/^cluster/tofu/[^/]+\\.tf$/"
+            ],
+            "matchStrings": [
+                "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+default\\s*=\\s*\"(?<currentValue>[^\"]+)\""
+            ],
+            "extractVersionTemplate": "^v?(?<version>.+)$"
         }
     ],
     "packageRules": [
@@ -109,8 +119,8 @@
         },
         {
             "description": "Tofu-managed (Cilium, Talos provider): only applied by a manual tofu apply, so an automerged bump would land silently with the next unrelated apply.",
-            "matchManagers": [
-                "terraform"
+            "matchFileNames": [
+                "cluster/tofu/**"
             ],
             "automerge": false
         }
