@@ -44,7 +44,7 @@ variable "kubernetes_version" {
   description = "Pinned because a Talos pre-release defaults to a Kubernetes pre-release"
   type        = string
   # renovate: datasource=github-releases depName=kubernetes/kubernetes
-  default = "1.37.4"
+  default = "1.38.0"
 }
 
 variable "nodes" {
