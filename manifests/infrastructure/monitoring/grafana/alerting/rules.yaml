@@ -194,6 +194,42 @@ alerting:
             annotations:
               summary: A cert-manager certificate has been not Ready for over 1 hour
               description: "Context: barnes-c/homelab-issues#27."
+          # The cert the gateways serve, not cert-manager's view. barnes-biz-wildcard renews with
+          # ~2.2d left, so under 36h means a renewal never reached Envoy.
+          - uid: served-certificate-expiring
+            title: Served certificate expires within 36h
+            condition: B
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: A
+                  instant: true
+                  expr: min by (instance) (probe_ssl_earliest_cert_expiry - time())
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  refId: B
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator:
+                        type: lt
+                        params: [129600]
+            noDataState: OK
+            execErrState: Error
+            for: 0m
+            labels:
+              severity: critical
+            annotations:
+              summary: A probed site serves a certificate that expires in less than 36 hours
+              description: >-
+                If cert-manager shows a newer cert, Cilium did not sync it to cilium-secrets;
+                restart deploy/cilium-operator and check its log for "Required GatewayAPI
+                resources are not found".
           # Kubelet certs last 7 days (cluster-signing-duration) and rotate at 70-90% of their
           # lifetime, so at least ~17h remain at rotation. Under 12h means rotation failed.
           - uid: kubelet-serving-cert-expiring
