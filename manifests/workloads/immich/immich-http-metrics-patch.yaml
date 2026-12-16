@@ -1,4 +1,4 @@
-# Compiled immich v3.4.2 files; line length is the compiler's. Remove with barnes-c/homelab-issues#51.
+# Compiled immich v3.4.3 files; line length is the compiler's. Remove with barnes-c/homelab-issues#51.
 # yamllint disable rule:line-length
 apiVersion: v1
 kind: ConfigMap
@@ -32,11 +32,12 @@ data:
     import { snakeCase, startCase } from 'lodash-es';
     import { MetricService } from 'nestjs-otel';
     import { copyMetadataFromFunctionToFunction } from 'nestjs-otel/lib/opentelemetry.utils.js';
+    import { createServer } from 'node:http';
+    import { createRequire } from 'node:module';
     import { excludePaths, serverVersion } from "../constants.js";
     import { ImmichTelemetry, MetadataKey } from "../enum.js";
     import { ConfigRepository } from "./config.repository.js";
     import { LoggingRepository } from "./logging.repository.js";
-    import { createRequire } from 'node:module';
     export class MetricGroupRepository {
         metricService;
         enabled = false;
@@ -67,22 +68,29 @@ data:
         0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10, 25, 50, 75, 100, 250, 500, 750, 1000, 2500, 5000, 7500, 10_000,
     ];
     let instance;
+    let metricsServer;
     export const bootstrapTelemetry = (port) => {
         if (instance) {
             throw new Error('OpenTelemetry SDK already started');
         }
-        const { telemetry, host = '::' } = new ConfigRepository().getEnv();
+        const { telemetry, host } = new ConfigRepository().getEnv();
+        const exporter = new PrometheusExporter({ preventServerStart: true });
+        const logger = LoggingRepository.create('Telemetry');
+        metricsServer = createServer((request, response) => exporter.getMetricsRequestHandler(request, response))
+            .on('error', (error) => logger.error(`Failed to start metrics server: ${error}`))
+            .listen(port, host)
+            .unref();
         instance = new NodeSDK({
             resource: resourceFromAttributes({
                 [ATTR_SERVICE_NAME]: `immich`,
                 [ATTR_SERVICE_VERSION]: serverVersion.toString(),
             }),
-            metricReaders: [new PrometheusExporter({ port, host: host === '::' ? '0.0.0.0' : host })],
+            metricReaders: [exporter],
             contextManager: new AsyncLocalStorageContextManager(),
             instrumentations: [
                 new HttpInstrumentation({
                     enabled: telemetry.metrics.has(ImmichTelemetry.Api),
-                    ignoreIncomingRequestHook: (request) => excludePaths.some((item) => request.url?.startsWith(item)),
+                    ignoreIncomingRequestHook: (request) => request.socket?.localPort === port || excludePaths.some((item) => request.url?.startsWith(item)),
                 }),
                 new IORedisInstrumentation(),
                 new NestInstrumentation(),
@@ -108,6 +116,8 @@ data:
         if (!instance) {
             return;
         }
+        metricsServer?.close();
+        metricsServer = undefined;
         await instance.shutdown();
         instance = undefined;
     };
