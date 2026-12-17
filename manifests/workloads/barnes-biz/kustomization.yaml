@@ -8,6 +8,9 @@ configMapGenerator:
   - name: website
     namespace: barnes-biz
     files:
+      - site/apple-touch-icon.png
+      - site/favicon.ico
+      - site/favicon.svg
       - site/index.html
       - site/llms.txt
       - site/pgp.asc
