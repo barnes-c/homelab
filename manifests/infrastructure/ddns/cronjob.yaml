@@ -9,7 +9,7 @@ metadata:
   name: porkbun-ddns
   namespace: ddns
 spec:
-  schedule: "17 * * * *"
+  schedule: "*/5 * * * *"
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 1
   failedJobsHistoryLimit: 3
@@ -68,6 +68,11 @@ spec:
                     *) echo "could not determine public IPv4 (got '$IP')" >&2; exit 1 ;;
                   esac
 
+                  # One call for the whole zone, so a run costs two API calls.
+                  ALL=$(api "dns/retrieve/$ZONE")
+                  ok "$ALL" || { echo "zone lookup failed: $ALL" >&2; exit 1; }
+                  ALL=$(echo "$ALL" | tr '{' '\n' | grep -F '"type":"A"' || true)
+
                   for SUB in $(echo "$RECORDS" | tr ',' ' '); do
                     if [ "$SUB" = "@" ]; then
                       NAME=""; FQDN="$ZONE"
@@ -75,9 +80,8 @@ spec:
                       NAME="$SUB"; FQDN="$SUB.$ZONE"
                     fi
 
-                    RESP=$(api "dns/retrieveByNameType/$ZONE/A/$NAME")
-                    ok "$RESP" || { echo "lookup failed for $FQDN: $RESP" >&2; exit 1; }
-                    CUR=$(echo "$RESP" | sed -n 's/.*"content":"\([0-9.]*\)".*/\1/p' | head -1)
+                    CUR=$(echo "$ALL" | grep -F "\"name\":\"$FQDN\"" |
+                      sed -n 's/.*"content":"\([0-9.]*\)".*/\1/p' | head -1)
 
                     if [ -z "$CUR" ]; then
                       echo "creating $FQDN -> $IP"
@@ -88,7 +92,6 @@ spec:
                       RESP=$(api "dns/editByNameType/$ZONE/A/$NAME" \
                         "\"content\":\"$IP\",\"ttl\":\"$TTL\"")
                     else
-                      echo "$FQDN already $IP"
                       continue
                     fi
                     ok "$RESP" || { echo "write failed for $FQDN: $RESP" >&2; exit 1; }

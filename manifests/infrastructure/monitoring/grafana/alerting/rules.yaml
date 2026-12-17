@@ -348,7 +348,8 @@ alerting:
                 nothing likely never started (volume attach, scheduling). Context:
                 barnes-c/homelab-issues#79.
           # Catches runs that never start at all. Threshold: 3 schedule intervals without a
-          # success, the interval taken from the CronJob's own next and last schedule times.
+          # success, the interval taken from the CronJob's own next and last schedule times and
+          # floored at 5m, so frequent jobs get 15m to ride out a transient failure.
           - uid: cronjob-no-success
             title: CronJob has not succeeded recently
             condition: B
@@ -363,8 +364,8 @@ alerting:
                   instant: true
                   expr: >-
                     (time() - max by (namespace, cronjob) (kube_cronjob_status_last_successful_time))
-                    / max by (namespace, cronjob)
-                    (kube_cronjob_next_schedule_time - kube_cronjob_status_last_schedule_time)
+                    / clamp_min(max by (namespace, cronjob)
+                    (kube_cronjob_next_schedule_time - kube_cronjob_status_last_schedule_time), 300)
                     and on (namespace, cronjob)
                     (max by (namespace, cronjob) (kube_cronjob_spec_suspend) == 0)
               - refId: B
