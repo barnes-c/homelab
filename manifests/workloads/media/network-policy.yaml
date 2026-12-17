@@ -137,6 +137,7 @@ spec:
     - toFQDNs:
         - matchPattern: "*.sonarr.tv"
         - matchName: artworks.thetvdb.com
+        - matchName: thexem.info
       toPorts:
         - ports:
             - port: "443"
