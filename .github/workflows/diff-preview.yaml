@@ -3,10 +3,6 @@ name: Diff Preview
 on:
   pull_request:
     branches: [master]
-    paths:
-      - apps/**
-      - manifests/**
-      - .github/workflows/diff-preview.yaml
 
 permissions:
   contents: read
@@ -24,13 +20,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           path: pull-request
+          fetch-depth: 2
+
+      - id: changes
+        uses: ./pull-request/.github/actions/changes
+        with:
+          path: pull-request
+          pattern: ^(apps/|manifests/|\.github/(argocd-diff-preview/|workflows/diff-preview\.yaml|actions/changes/))
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: steps.changes.outputs.relevant == 'true'
         with:
           ref: ${{ github.base_ref }}
           path: base
 
       - name: Render diff
+        if: steps.changes.outputs.relevant == 'true'
         env:
           BASE_BRANCH: ${{ github.base_ref }}
           TARGET_BRANCH: refs/pull/${{ github.event.number }}/merge
@@ -51,6 +56,7 @@ jobs:
             docker.io/dagandersen/argocd-diff-preview:v0.2.20@sha256:856e34d30b02509adabd24f05af1a12e7e66c561dbb0807f8346e9b3aea3b795
 
       - name: Comment on PR
+        if: steps.changes.outputs.relevant == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.number }}

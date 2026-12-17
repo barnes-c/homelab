@@ -1,0 +1,34 @@
+name: Relevant changes
+description: >-
+  Whether a pull request changes a path matching `pattern`. Always true for other events.
+  Lets a workflow run on every pull request, so its check can be required, while skipping
+  the work when nothing relevant changed. Needs a checkout with `fetch-depth: 2`.
+inputs:
+  pattern:
+    description: Extended regular expression matched against the changed paths
+    required: true
+  path:
+    description: Directory of the checkout
+    default: .
+outputs:
+  relevant:
+    description: "'true' or 'false'"
+    value: ${{ steps.diff.outputs.relevant }}
+runs:
+  using: composite
+  steps:
+    - id: diff
+      shell: bash
+      working-directory: ${{ inputs.path }}
+      env:
+        PATTERN: ${{ inputs.pattern }}
+      run: |
+        # The pull_request checkout is the merge commit; its first parent is the base branch.
+        if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
+          relevant=true
+        else
+          git diff --name-only HEAD^1 HEAD > "$RUNNER_TEMP/changed"
+          if grep -qE "$PATTERN" "$RUNNER_TEMP/changed"; then relevant=true; else relevant=false; fi
+        fi
+        [ "$relevant" = true ] || echo "::notice::No changes matching $PATTERN, skipping"
+        echo "relevant=$relevant" >> "$GITHUB_OUTPUT"

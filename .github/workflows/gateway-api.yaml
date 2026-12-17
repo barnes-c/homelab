@@ -2,15 +2,14 @@
 name: Gateway API
 on:
   pull_request:
-    paths: &paths
+  push:
+    branches: [master]
+    paths:
       # cilium.tf pins the Cilium version: a Cilium bump alone must trigger the check.
       - cluster/tofu/cilium.tf
       - cluster/tofu/gateway-api/**
       - scripts/gateway-api-crds.sh
       - .github/workflows/gateway-api.yaml
-  push:
-    branches: [master]
-    paths: *paths
 
 permissions:
   contents: read
@@ -25,4 +24,12 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - run: scripts/gateway-api-crds.sh
+        with:
+          fetch-depth: 2
+      - id: changes
+        uses: ./.github/actions/changes
+        with:
+          pattern: >-
+            ^(cluster/tofu/(cilium\.tf|gateway-api/)|scripts/gateway-api-crds\.sh|\.github/(workflows/gateway-api\.yaml|actions/changes/))
+      - if: steps.changes.outputs.relevant == 'true'
+        run: scripts/gateway-api-crds.sh

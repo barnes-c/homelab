@@ -2,13 +2,12 @@
 name: Kubernetes
 on:
   pull_request:
-    paths: &paths
+  push:
+    branches: [master]
+    paths:
       - apps/**
       - manifests/**
       - .github/workflows/kubernetes.yaml
-  push:
-    branches: [master]
-    paths: *paths
 
 permissions:
   contents: read
