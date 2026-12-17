@@ -2,12 +2,11 @@
 name: OpenTofu
 on:
   pull_request:
-    paths: &paths
-      - cluster/tofu/**
-      - .github/workflows/opentofu.yaml
   push:
     branches: [master]
-    paths: *paths
+    paths:
+      - cluster/tofu/**
+      - .github/workflows/opentofu.yaml
 
 permissions:
   contents: read
@@ -25,10 +24,20 @@ jobs:
         working-directory: cluster/tofu
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2
+      - id: changes
+        uses: ./.github/actions/changes
+        with:
+          pattern: ^(cluster/tofu/|\.github/(workflows/opentofu\.yaml|actions/changes/))
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
-      - run: tofu fmt -check -recursive
-      - run: tofu init -input=false -backend=false
-      - run: tofu validate
+        if: steps.changes.outputs.relevant == 'true'
+      - if: steps.changes.outputs.relevant == 'true'
+        run: tofu fmt -check -recursive
+      - if: steps.changes.outputs.relevant == 'true'
+        run: tofu init -input=false -backend=false
+      - if: steps.changes.outputs.relevant == 'true'
+        run: tofu validate
 
   machine-config:
     name: Talos machine configs
@@ -40,12 +49,22 @@ jobs:
       TF_VAR_state_passphrase: throwaway-ci-state
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2
+      - id: changes
+        uses: ./.github/actions/changes
+        with:
+          pattern: ^(cluster/tofu/|\.github/(workflows/opentofu\.yaml|actions/changes/))
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        if: steps.changes.outputs.relevant == 'true'
         with:
           tofu_wrapper: false
-      - run: tofu init -input=false -lockfile=readonly
-      - run: tofu apply -input=false -auto-approve
+      - if: steps.changes.outputs.relevant == 'true'
+        run: tofu init -input=false -lockfile=readonly
+      - if: steps.changes.outputs.relevant == 'true'
+        run: tofu apply -input=false -auto-approve
       - name: Validate with the talosctl the nodes run
+        if: steps.changes.outputs.relevant == 'true'
         shell: bash
         run: |
           image="ghcr.io/siderolabs/talosctl:$(tofu output -raw talos_image_version)"

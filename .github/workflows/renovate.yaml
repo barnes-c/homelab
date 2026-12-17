@@ -2,12 +2,11 @@
 name: Renovate
 on:
   pull_request:
-    paths: &paths
-      - .github/renovate.json
-      - .github/workflows/renovate.yaml
   push:
     branches: [master]
-    paths: *paths
+    paths:
+      - .github/renovate.json
+      - .github/workflows/renovate.yaml
 
 permissions:
   contents: read
@@ -22,8 +21,16 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2
+
+      - id: changes
+        uses: ./.github/actions/changes
+        with:
+          pattern: ^\.github/(renovate\.json|workflows/renovate\.yaml|actions/changes/)
 
       - name: Validate config
+        if: steps.changes.outputs.relevant == 'true'
         shell: bash
         env:
           RENOVATE_IMAGE: ghcr.io/renovatebot/renovate:45.40.2@sha256:a850401774638d4f30761c02999134b5555eb820335a389c5238113ad0e1e0e0

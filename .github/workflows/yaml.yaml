@@ -2,14 +2,13 @@
 name: YAML
 on:
   pull_request:
-    paths: &paths
+  push:
+    branches: [master]
+    paths:
       - "**/*.yaml"
       - "**/*.yml"
       - .github/.yamllint.yaml
       - .github/workflows/yaml.yaml
-  push:
-    branches: [master]
-    paths: *paths
 
 permissions:
   contents: read

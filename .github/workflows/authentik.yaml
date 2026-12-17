@@ -2,14 +2,13 @@
 name: authentik
 on:
   pull_request:
-    paths: &paths
+  push:
+    branches: [master]
+    paths:
       - apps/infrastructure/authentik.yaml
       - manifests/infrastructure/authentik/blueprints/**
       - manifests/infrastructure/authentik/values.yaml
       - .github/workflows/authentik.yaml
-  push:
-    branches: [master]
-    paths: *paths
 
 permissions:
   contents: read
@@ -26,8 +25,17 @@ jobs:
       BLUEPRINTS: manifests/infrastructure/authentik/blueprints
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2
+
+      - id: changes
+        uses: ./.github/actions/changes
+        with:
+          pattern: >-
+            ^(apps/infrastructure/authentik\.yaml|manifests/infrastructure/authentik/(blueprints/|values\.yaml)|\.github/(workflows/authentik\.yaml|actions/changes/))
 
       - name: Read the deployed image and the !Env names
+        if: steps.changes.outputs.relevant == 'true'
         id: inputs
         shell: bash
         run: |
@@ -43,6 +51,7 @@ jobs:
 
       # Fork with the env input until upstream releases it. See barnes-c/homelab-issues#107.
       - uses: barnes-c/action-setup-authentik@9750b30106d63ddc59b633344b011bdf0cf1ea5a
+        if: steps.changes.outputs.relevant == 'true'
         with:
           version: ${{ steps.inputs.outputs.image }}
           blueprints_path: ${{ env.BLUEPRINTS }}

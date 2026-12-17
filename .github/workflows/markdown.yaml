@@ -2,13 +2,12 @@
 name: Markdown
 on:
   pull_request:
-    paths: &paths
+  push:
+    branches: [master]
+    paths:
       - "**/*.md"
       - .github/.markdownlint.json
       - .github/workflows/markdown.yaml
-  push:
-    branches: [master]
-    paths: *paths
 
 permissions:
   contents: read
