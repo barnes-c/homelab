@@ -1,5 +1,8 @@
 groupName: acme.barnes.biz
 
+extraArgs:
+  - --logging-format=json
+
 rbac:
   secretAccess:
     secretNames:
