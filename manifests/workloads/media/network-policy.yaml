@@ -187,6 +187,7 @@ spec:
     - toFQDNs:
         - matchPattern: "*.radarr.video"
         - matchName: image.tmdb.org
+        - matchName: radarr.servarr.com
       toPorts:
         - ports:
             - port: "443"
