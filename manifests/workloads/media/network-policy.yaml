@@ -298,6 +298,8 @@ spec:
         - matchName: api.themoviedb.org
         - matchName: image.tmdb.org
         - matchName: raw.githubusercontent.com
+        - matchName: api.github.com
+        - matchName: 79frdp12pn-dsn.algolia.net
       toPorts:
         - ports:
             - port: "443"
