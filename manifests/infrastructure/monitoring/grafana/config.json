@@ -2,5 +2,5 @@
   "name": "grafana",
   "repoURL": "https://grafana-community.github.io/helm-charts",
   "chart": "grafana",
-  "chartVersion": "15.3.0"
+  "chartVersion": "15.4.0"
 }
