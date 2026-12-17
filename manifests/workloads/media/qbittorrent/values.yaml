@@ -157,6 +157,8 @@ configMaps:
         Session\AsyncIOThreadsCount=10
         Session\DefaultSavePath=/data/torrents
         Session\DisableAutoTMMByDefault=false
+        Session\ExcludedFileNames=*.exe, *.scr, *.bat, *.cmd, *.com, *.lnk, *.vbs, *.js, *.jar, *.msi, *.zipx, *.arj
+        Session\ExcludedFileNamesEnabled=true
         Session\DiskCacheSize=-1
         Session\DiskIOReadMode=DisableOSCache
         Session\DiskIOType=SimplePreadPwrite
