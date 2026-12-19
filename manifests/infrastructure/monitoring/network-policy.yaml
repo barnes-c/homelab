@@ -78,6 +78,16 @@ spec:
         - ports:
             - port: "3100"
               protocol: TCP
+    # CrowdSec reads the Gateway access logs from Loki (crowdsec/values.yaml, acquisition).
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: crowdsec
+            k8s-app: crowdsec
+            type: agent
+      toPorts:
+        - ports:
+            - port: "3100"
+              protocol: TCP
     # memberlist and gRPC to itself
     - fromEndpoints:
         - matchLabels:
