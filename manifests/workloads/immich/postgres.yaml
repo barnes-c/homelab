@@ -22,6 +22,36 @@ spec:
         seccompProfile:
           type: RuntimeDefault
         fsGroup: 999
+        # Without it, kubelet adds group write to every directory on each mount, and Postgres
+        # refuses a data directory that isn't 0700 or 0750.
+        fsGroupChangePolicy: OnRootMismatch
+      initContainers:
+        # The upgrade starts the old cluster before the entrypoint fixes permissions.
+        # Drop with the -upgrade tag, see barnes-c/homelab-issues#125.
+        - name: fix-old-cluster-permissions
+          image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade@sha256:2f889bba4bae8f4dea738d6211339cd062a9ff59793d8eeafc820e2874c4d5ed
+          command: ["sh", "-c"]
+          args:
+            - if [ -d /var/lib/postgresql/18/docker ]; then chmod 0700 /var/lib/postgresql/18/docker; fi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 999
+            runAsGroup: 999
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 32Mi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql
       containers:
         - name: postgres
           image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade@sha256:2f889bba4bae8f4dea738d6211339cd062a9ff59793d8eeafc820e2874c4d5ed
