@@ -66,3 +66,9 @@ test:
 sidecar:
   rules:
     enabled: false
+
+# Loki never calls the Kubernetes API (the rules sidecar is off), so no token.
+defaults:
+  automountServiceAccountToken: false
+serviceAccount:
+  automountServiceAccountToken: false
