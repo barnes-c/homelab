@@ -32,11 +32,72 @@ spec:
         - path:
             type: PathPrefix
             value: /api/v3/stages/captcha
-        # Envoy matches %2F as part of a segment but Authentik decodes it to "/", so
-        # /api/v3/policies/expression%2F reached the API. Authentik never puts %2F in a path.
+        # Envoy matches the raw path but Authentik decodes it, so any escape (%2F, %65, ...)
+        # slips past the prefixes above. API paths never contain an escape.
         - path:
             type: RegularExpression
             value: ".*%2[fF].*"
+        - path:
+            type: RegularExpression
+            value: "/api/.*%.*"
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /
+            statusCode: 302
+    # Flows and policy bindings (including the LAN-only superuser binding) change only through
+    # blueprints in git. Reads stay open: flow execution and the UI use them.
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api/v3/flows/instances
+          method: POST
+        - path:
+            type: PathPrefix
+            value: /api/v3/flows/instances
+          method: PUT
+        - path:
+            type: PathPrefix
+            value: /api/v3/flows/instances
+          method: PATCH
+        - path:
+            type: PathPrefix
+            value: /api/v3/flows/instances
+          method: DELETE
+        - path:
+            type: PathPrefix
+            value: /api/v3/flows/bindings
+          method: POST
+        - path:
+            type: PathPrefix
+            value: /api/v3/flows/bindings
+          method: PUT
+        - path:
+            type: PathPrefix
+            value: /api/v3/flows/bindings
+          method: PATCH
+        - path:
+            type: PathPrefix
+            value: /api/v3/flows/bindings
+          method: DELETE
+        - path:
+            type: PathPrefix
+            value: /api/v3/policies/bindings
+          method: POST
+        - path:
+            type: PathPrefix
+            value: /api/v3/policies/bindings
+          method: PUT
+        - path:
+            type: PathPrefix
+            value: /api/v3/policies/bindings
+          method: PATCH
+        - path:
+            type: PathPrefix
+            value: /api/v3/policies/bindings
+          method: DELETE
       filters:
         - type: RequestRedirect
           requestRedirect:
