@@ -33,7 +33,7 @@ alerting:
                         type: gt
                         params: [10]
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             for: 0m
             labels:
               severity: warning
@@ -71,7 +71,7 @@ alerting:
                         type: gt
                         params: [0]
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             for: 0m
             labels:
               severity: critical
@@ -608,7 +608,7 @@ alerting:
                         type: gt
                         params: [0]
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             for: 0m
             labels:
               severity: warning
@@ -618,3 +618,43 @@ alerting:
                 kubectl get cnp -A shows it with VALID False. A rejected update keeps the last valid
                 version enforced: roll back by deleting the policy, not by restoring an invalid spec.
                 Context: barnes-c/homelab-issues#93.
+      - orgId: 1
+        name: loki
+        folder: Alerts
+        interval: 1m
+        rules:
+          # The Loki rules above keep their last state when the query fails, so a restart doesn't
+          # page. This one covers what that hides: Grafana can't query Loki, or no logs arrive.
+          - uid: loki-unreachable
+            title: Loki unreachable or not receiving logs
+            condition: B
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 300
+                  to: 0
+                datasourceUid: loki
+                model:
+                  refId: A
+                  queryType: instant
+                  expr: sum(count_over_time({job="fluent-bit"}[5m]))
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  refId: B
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator:
+                        type: lt
+                        params: [1]
+            noDataState: Alerting
+            execErrState: Alerting
+            for: 5m
+            labels:
+              severity: critical
+            annotations:
+              summary: Grafana can't query Loki, or Loki has received no logs for 5 minutes
+              description: >-
+                While this fires, the Authentik login and Cilium policy alerts can't see new events.
+                Check loki-0 in monitoring, fluent-bit, and policy drops into monitoring/loki.
