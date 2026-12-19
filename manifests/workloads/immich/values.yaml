@@ -36,6 +36,7 @@ server:
             IMMICH_CONFIG_FILE: /config/immich.json
             IMMICH_TELEMETRY_INCLUDE: all
             IMMICH_LOG_FORMAT: json
+            NODE_OPTIONS: --import=/usr/src/app/server/dist/http-route-metrics.mjs
           envFrom:
             - secretRef:
                 name: immich-db
@@ -55,21 +56,15 @@ server:
           main:
             - path: /config
               readOnly: true
-    # Trial of a patch restoring HTTP request metrics; v4.0.0 only. See barnes-c/homelab-issues#51.
-    immich-http-metrics-patch:
+    # Per-route HTTP metrics, loaded through NODE_OPTIONS. See barnes-c/homelab-issues#51.
+    immich-http-route-metrics:
       type: configMap
-      name: immich-http-metrics-patch
+      name: immich-http-route-metrics
       advancedMounts:
         main:
           main:
-            - path: /usr/src/app/server/dist/repositories/telemetry.repository.js
-              subPath: telemetry.repository.js
-              readOnly: true
-            - path: /usr/src/app/server/dist/app.module.js
-              subPath: app.module.js
-              readOnly: true
-            - path: /usr/src/app/server/dist/middleware/http-route.interceptor.js
-              subPath: http-route.interceptor.js
+            - path: /usr/src/app/server/dist/http-route-metrics.mjs
+              subPath: http-route-metrics.mjs
               readOnly: true
 
 machine-learning:
