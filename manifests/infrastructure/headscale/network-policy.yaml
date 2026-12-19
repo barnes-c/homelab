@@ -54,9 +54,11 @@ spec:
             - port: "5335"
               protocol: ANY
     # The DNS-01 propagation check then asks Porkbun's nameservers directly, bypassing
-    # kube-dns, so toFQDNs can't name them.
-    - toEntities:
-        - world
+    # kube-dns, so toFQDNs can't name them. They are hosted on Cloudflare; these are its
+    # published ranges that hold them (173.245.58.37, 162.159.8-11.x).
+    - toCIDR:
+        - 173.245.48.0/20
+        - 162.158.0.0/15
       toPorts:
         - ports:
             - port: "53"
