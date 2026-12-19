@@ -1,0 +1,84 @@
+# Preloaded with NODE_OPTIONS to restore per-route HTTP metrics without replacing Immich files.
+# Each step logs a warning and skips itself if its hook point is gone. See barnes-c/homelab-issues#51.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: immich-http-route-metrics
+  namespace: immich
+data:
+  http-route-metrics.mjs: |
+    import { createRequire } from 'node:module';
+
+    const require = createRequire(import.meta.url);
+    const apiPort = Number(process.env.IMMICH_PORT || 2283);
+
+    const step = async (name, fn) => {
+      try {
+        await fn();
+      } catch (error) {
+        console.warn(`[http-route-metrics] ${name} disabled: ${error}`);
+      }
+    };
+
+    // Imports resolve from dist/, so these are the same module instances Immich loads.
+
+    // Immich imports node:http as ESM before the SDK starts, so the require hook never patches it.
+    await step('http instrumentation', async () => {
+      const { NodeSDK } = await import('@opentelemetry/sdk-node');
+      const start = NodeSDK.prototype.start;
+      NodeSDK.prototype.start = function (...args) {
+        const result = start.apply(this, args);
+        require('node:http');
+        require('node:https');
+        return result;
+      };
+    });
+
+    // Count API requests only, not the metrics servers' scrapes.
+    await step('scrape filter', async () => {
+      const { HttpInstrumentation } = await import('@opentelemetry/instrumentation-http');
+      const getConfig = HttpInstrumentation.prototype.getConfig;
+      const wrapped = new WeakMap();
+      HttpInstrumentation.prototype.getConfig = function () {
+        const config = getConfig.call(this);
+        if (!wrapped.has(config)) {
+          const hook = config.ignoreIncomingRequestHook;
+          wrapped.set(config, {
+            ...config,
+            ignoreIncomingRequestHook: (request) => request.socket?.localPort !== apiPort || hook?.(request) === true,
+          });
+        }
+        return wrapped.get(config);
+      };
+    });
+
+    // http_route comes from the RPC metadata, which nothing in Immich sets.
+    await step('route label', async () => {
+      const { context } = await import('@opentelemetry/api');
+      const { NestFactory } = await import('@nestjs/core');
+      // @opentelemetry/core is not a direct dependency of the server; load the copy instrumentation-http uses.
+      const { getRPCMetadata, RPCType } = createRequire(require.resolve('@opentelemetry/instrumentation-http'))(
+        '@opentelemetry/core',
+      );
+      const interceptor = {
+        intercept(executionContext, next) {
+          if (executionContext.getType() === 'http') {
+            const rpcMetadata = getRPCMetadata(context.active());
+            if (rpcMetadata?.type === RPCType.HTTP) {
+              rpcMetadata.route = executionContext.switchToHttp().getRequest().route?.path;
+            }
+          }
+          return next.handle();
+        },
+      };
+      const create = NestFactory.create;
+      NestFactory.create = async function (...args) {
+        const app = await create.apply(this, args);
+        try {
+          app.useGlobalInterceptors?.(interceptor);
+        } catch (error) {
+          console.warn(`[http-route-metrics] route label disabled: ${error}`);
+        }
+        return app;
+      };
+    });

@@ -42,13 +42,6 @@
     ],
     "packageRules": [
         {
-            "description": "immich-server has v4.0.0 files mounted over it, which break on any other version. Remove with barnes-c/homelab-issues#51.",
-            "matchDepNames": [
-                "ghcr.io/immich-app/immich-server"
-            ],
-            "automerge": false
-        },
-        {
             "description": "Tags are <postgres major>-vectorchord<x.y.z>; extra suffixes (-pgvector…) don't match and are ignored.",
             "matchDepNames": [
                 "ghcr.io/immich-app/postgres"
