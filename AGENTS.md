@@ -80,6 +80,9 @@ both secrets (Keychain items `homelab-tofu-gitlab-token`, `homelab-tofu-state-pa
 - **HTTPRoutes** live beside their app (`<app>-route.yaml`), not in `gateway/`.
 - **Gateways**: `public` (`192.168.1.201`, internet-facing) and `private` (`192.168.1.202`,
   LAN-only), both in namespace `gateway`. Admin surfaces attach to `private`.
+- **ServiceAccount tokens**: only ServiceAccounts in `service-account-token-allowlist`
+  (`policies/no-service-account-token.yaml`) may give their pods a token. A new app that calls the
+  Kubernetes API needs an entry there, `<namespace>.<serviceaccount>: <why>`.
 - **Secrets** are sealed by `scripts/create-secrets.sh`; SealedSecrets are namespace-scoped, so a
   value used in two namespaces is sealed twice.
 - **DNS is Porkbun** (ACME DNS-01 webhook + ddns CronJob), not Cloudflare.
