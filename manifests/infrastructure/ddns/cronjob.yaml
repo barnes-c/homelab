@@ -19,6 +19,7 @@ spec:
       template:
         spec:
           restartPolicy: OnFailure
+          automountServiceAccountToken: false
           securityContext:
             runAsUser: 65532
             runAsNonRoot: true
