@@ -22,7 +22,7 @@ locals {
         templatefile("${local.patches_dir}/hostname.yaml.tftpl", { hostname = k }),
         file("${local.patches_dir}/kubelet.yaml"),
         file("${local.patches_dir}/resolver.yaml"),
-        file("${local.patches_dir}/firewall.yaml"),
+        templatefile("${local.patches_dir}/firewall.yaml.tftpl", { node_ips = sort([for n in var.nodes : n.ip]) }),
         file("${local.patches_dir}/watchdog.yaml"),
         file("${local.patches_dir}/kmsg-log.yaml"),
       ],

@@ -7,14 +7,36 @@ ingress: block
 ---
 apiVersion: v1alpha1
 kind: NetworkRuleConfig
-name: lan-and-cluster-tcp
+name: cluster-tcp
 portSelector:
   ports: ["1-65535"]
   protocol: tcp
 ingress:
   - subnet: 10.244.0.0/16 # pods (Talos default)
   - subnet: 10.96.0.0/12 # services (Talos default)
+---
+# Everything but etcd's metrics port, which serves plain HTTP without auth.
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: lan-tcp
+portSelector:
+  ports: ["1-2380", "2382-65535"]
+  protocol: tcp
+ingress:
   - subnet: 192.168.1.0/24 # LAN
+---
+# Prometheus scrapes etcd from a pod, but Cilium masquerades pod traffic to other nodes to the
+# node's own address, so the scrape arrives from a node IP.
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: etcd-metrics
+portSelector:
+  ports: [2381]
+  protocol: tcp
+ingress:
+%{ for ip in node_ips ~}
+  - subnet: ${ip}/32
+%{ endfor ~}
 ---
 apiVersion: v1alpha1
 kind: NetworkRuleConfig
