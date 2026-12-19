@@ -34,7 +34,7 @@ metadata:
 rules:
   - apiGroups: [""]
     resources: ["secrets"]
-    resourceNames: ["oidc-grafana", "smtp-credentials"]
+    resourceNames: ["oidc-grafana"]
     verbs: ["get"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
@@ -59,7 +59,7 @@ metadata:
 rules:
   - apiGroups: [""]
     resources: ["secrets"]
-    resourceNames: ["oidc-immich", "smtp-credentials"]
+    resourceNames: ["oidc-immich"]
     verbs: ["get"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
