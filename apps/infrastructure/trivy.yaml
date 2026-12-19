@@ -18,6 +18,11 @@ spec:
           - $values/manifests/infrastructure/trivy/values.yaml
     - repoURL: https://github.com/barnes-c/homelab
       targetRevision: master
+      path: manifests/infrastructure/trivy
+      directory:
+        exclude: values.yaml
+    - repoURL: https://github.com/barnes-c/homelab
+      targetRevision: master
       ref: values
   destination:
     server: https://kubernetes.default.svc
