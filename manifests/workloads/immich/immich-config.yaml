@@ -24,7 +24,6 @@ spec:
         serviceAccount:
           name: authentik-oidc-reader
 ---
-# Immich's own SMTP credential (sealed by scripts/create-secrets.sh), so it never holds Authentik's.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:

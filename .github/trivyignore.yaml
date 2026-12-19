@@ -2,9 +2,10 @@ misconfigurations:
   - id: KSV-0113
     paths:
       - manifests/infrastructure/authentik/oidc-client-readers.yaml
+      - manifests/workloads/immich/immich-config.yaml
     statement: >-
-      Each Role is get on its own OIDC client Secret via resourceNames; the check ignores
-      resourceNames.
+      Each Role is get on one named Secret via resourceNames (an OIDC client, or Immich's own
+      SMTP credential); the check ignores resourceNames.
   - id: KSV-0046
     paths:
       - manifests/infrastructure/agent-access/agent-readonly.yaml
