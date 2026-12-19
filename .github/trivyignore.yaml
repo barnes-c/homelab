@@ -12,3 +12,9 @@ misconfigurations:
     statement: >-
       The wildcard is resources only, with verbs get/list/watch, over named non-core API groups;
       core Secrets stay out of reach. Listing each CRD resource would go stale as charts add them.
+  - id: KSV-0109
+    paths:
+      - manifests/infrastructure/policies/no-service-account-token.yaml
+    statement: >-
+      The ConfigMap is the ServiceAccount token allow-list; keys like external-secrets.* and
+      sealed-secrets.* are ServiceAccount names and the values are reasons, not secrets.
