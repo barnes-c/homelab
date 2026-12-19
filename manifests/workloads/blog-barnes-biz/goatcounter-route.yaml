@@ -34,6 +34,12 @@ spec:
               name: envoy-proxy-bouncer
               namespace: crowdsec
               port: 8080
+        # As in remark42-route.yaml: Envoy appends to a client-sent X-Forwarded-For.
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            set:
+              - name: X-Forwarded-For
+                value: "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
         - type: ResponseHeaderModifier
           responseHeaderModifier:
             set:
