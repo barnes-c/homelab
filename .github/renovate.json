@@ -42,7 +42,7 @@
     ],
     "packageRules": [
         {
-            "description": "immich-server has v3.4.2 files mounted over it, which break on any other version. Remove with barnes-c/homelab-issues#51.",
+            "description": "immich-server has v4.0.0 files mounted over it, which break on any other version. Remove with barnes-c/homelab-issues#51.",
             "matchDepNames": [
                 "ghcr.io/immich-app/immich-server"
             ],
@@ -56,7 +56,7 @@
             "versioning": "regex:^(?<major>\\d+)-vectorchord(?<minor>\\d+)\\.(?<patch>\\d+)\\.(?<build>\\d+)$"
         },
         {
-            "description": "A Postgres major needs a dump and restore onto a new volume, not a tag bump.",
+            "description": "A Postgres major runs the -upgrade tag once (pg_upgrade in place), then the plain tag.",
             "matchDepNames": [
                 "ghcr.io/immich-app/postgres"
             ],
