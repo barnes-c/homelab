@@ -46,6 +46,8 @@ prompt PORKBUN_API_KEY         "Porkbun API key (pk1_...)"
 prompt PORKBUN_SECRET_API_KEY  "Porkbun secret API key (sk1_...)"
 prompt SMTP_USER             "SMTP username (authentik)" false
 prompt SMTP_PASS             "SMTP password (authentik)"
+prompt GRAFANA_SMTP_PASS     "SMTP app-specific password (grafana)"
+prompt IMMICH_SMTP_PASS      "SMTP app-specific password (immich)"
 prompt ASURA_EMAIL           "Asura Scans email" false
 prompt ASURA_PASSWORD        "Asura Scans password"
 prompt GARMIN_USERNAME       "Garmin Connect email" false
@@ -81,6 +83,17 @@ seal authentik smtp-credentials \
   "$MANIFESTS/infrastructure/authentik/smtp-credentials.yaml" \
   --from-literal=AUTHENTIK_EMAIL__USERNAME="$SMTP_USER" \
   --from-literal=AUTHENTIK_EMAIL__PASSWORD="$SMTP_PASS"
+
+# Grafana and Immich each get their own app-specific password, never Authentik's.
+seal monitoring grafana-smtp-credentials \
+  "$MANIFESTS/infrastructure/monitoring/grafana-smtp-credentials.yaml" \
+  --from-literal=user="$SMTP_USER" \
+  --from-literal=password="$GRAFANA_SMTP_PASS"
+
+seal immich immich-smtp \
+  "$MANIFESTS/workloads/immich/immich-smtp.yaml" \
+  --from-literal=user="$SMTP_USER" \
+  --from-literal=password="$IMMICH_SMTP_PASS"
 
 seal blog-barnes-biz goatcounter-admin \
   "$MANIFESTS/workloads/blog-barnes-biz/goatcounter-admin.yaml" \

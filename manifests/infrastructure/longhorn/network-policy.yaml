@@ -16,3 +16,21 @@ spec:
         - ports:
             - port: "9500"
               protocol: TCP
+---
+# Ingress default-deny. The engine and replica ports of instance-manager don't authenticate
+# callers, so only Longhorn's own pods, the nodes (iSCSI, NFS) and the API server (webhooks) may
+# connect.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: longhorn-system
+  namespace: longhorn-system
+spec:
+  endpointSelector: {}
+  ingress:
+    - fromEndpoints:
+        - {}
+    - fromEntities:
+        - host
+        - remote-node
+        - kube-apiserver

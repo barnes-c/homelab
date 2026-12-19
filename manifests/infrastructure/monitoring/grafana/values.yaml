@@ -45,7 +45,7 @@ admin:
   existingSecret: grafana-admin
 
 smtp:
-  existingSecret: grafana-smtp
+  existingSecret: grafana-smtp-credentials
 
 grafana.ini:
   log.console:
