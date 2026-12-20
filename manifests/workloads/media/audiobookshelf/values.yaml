@@ -1,0 +1,51 @@
+controllers:
+  main:
+    # Keep common.yaml's container securityContext and change only the keys set below.
+    defaultContainerOptionsStrategy: merge
+    containers:
+      main:
+        image:
+          repository: ghcr.io/advplyr/audiobookshelf
+          tag: 3.0.0@sha256:fa87af8f53744247b52ccefbfa7a99e825eb561acad2012e41fe562387db97ef
+        env:
+          PORT: "13378"
+          ROUTER_BASE_PATH: ""
+          # Metadata providers only through Gluetun's HTTP proxy; OIDC goes direct to Authentik.
+          HTTP_PROXY: http://qbittorrent.media.svc.cluster.local:8888
+          HTTPS_PROXY: http://qbittorrent.media.svc.cluster.local:8888
+          NO_PROXY: auth.barnes.biz,.svc,.cluster.local,localhost,127.0.0.1
+        securityContext:
+          # 3.0 rewrites its web client for the base path under /app/client-react/.next at startup.
+          # See barnes-c/homelab-issues#130.
+          readOnlyRootFilesystem: false
+        resources:
+          requests:
+            cpu: 50m
+            memory: 256Mi
+          limits:
+            cpu: 2000m
+            memory: 1Gi
+
+service:
+  main:
+    controller: main
+    ports:
+      http:
+        port: 13378
+
+persistence:
+  state:
+    type: persistentVolumeClaim
+    storageClass: longhorn
+    accessMode: ReadWriteOnce
+    size: 5Gi
+    globalMounts:
+      - path: /config
+        subPath: config
+      - path: /metadata
+        subPath: metadata
+  data:
+    existingClaim: media-data
+    globalMounts:
+      - path: /data/media
+        subPath: media

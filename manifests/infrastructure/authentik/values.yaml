@@ -10,6 +10,10 @@ global:
     - secretRef:
         name: oidc-argocd
     - secretRef:
+        name: oidc-audiobookshelf
+    - secretRef:
+        name: oidc-calibre-web-automated
+    - secretRef:
         name: oidc-grafana
     - secretRef:
         name: oidc-headscale

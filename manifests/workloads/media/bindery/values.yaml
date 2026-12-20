@@ -1,0 +1,47 @@
+controllers:
+  main:
+    containers:
+      main:
+        image:
+          repository: ghcr.io/vavallee/bindery
+          tag: v1.57.0@sha256:6f07142bec247e27bcbfb764e3f10068f13ba80a879791e3119550e062fd247a
+        env:
+          BINDERY_PUID: "1000"
+          BINDERY_PGID: "1000"
+          BINDERY_DATA_DIR: /config
+          BINDERY_DB_PATH: /config/bindery.db
+          BINDERY_IMAGE_CACHE_MAX_MB: "512"
+          BINDERY_LIBRARY_DIR: /data/media/books
+          BINDERY_AUDIOBOOK_DIR: /data/media/audiobooks
+          BINDERY_DOWNLOAD_DIR: /data/torrents/books
+          BINDERY_AUDIOBOOK_DOWNLOAD_DIR: /data/torrents/audiobooks
+          # Metadata providers only through Gluetun's HTTP proxy; private addresses bypass it.
+          BINDERY_OUTBOUND_PROXY: http://qbittorrent.media.svc.cluster.local:8888
+          # Auth mode "disabled": login is handled by the Authentik outpost and the Gateway cannot
+          # reach this pod directly. Disabled mode only answers host names listed here.
+          BINDERY_ALLOWED_HOSTS: bindery.barnes.biz
+          BINDERY_TRUSTED_PROXY: 10.244.0.0/16
+          BINDERY_TELEMETRY_DISABLED: "true"
+        resources:
+          requests:
+            cpu: 25m
+            memory: 128Mi
+          limits:
+            cpu: 1000m
+            memory: 512Mi
+
+service:
+  main:
+    controller: main
+    ports:
+      http:
+        port: 8787
+
+persistence:
+  config:
+    type: persistentVolumeClaim
+    storageClass: longhorn
+    accessMode: ReadWriteOnce
+    size: 2Gi
+  data:
+    existingClaim: media-data
