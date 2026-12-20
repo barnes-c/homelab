@@ -306,8 +306,7 @@ entries:
     id: bindery-provider
     state: present
     identifiers:
-      # Not "Bindery": provider names are unique and the old proxy provider may still exist.
-      name: Bindery OIDC
+      name: Bindery
     attrs:
       authorization_flow:
         !Find [
