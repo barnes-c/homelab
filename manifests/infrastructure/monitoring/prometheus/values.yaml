@@ -91,8 +91,7 @@ scrapeConfigs:
           # /api/v1/status hangs on a version check its egress policy blocks.
           - https://tv-add.barnes.biz/api/v1/settings/public
           - https://headscale.barnes.biz:8443/health
-          - https://books.barnes.biz/login
-          - https://audiobooks.barnes.biz/healthcheck
+          - https://books.barnes.biz/healthcheck
       - targets:
           - https://sonarr.barnes.biz
           - https://radarr.barnes.biz

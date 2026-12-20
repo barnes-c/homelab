@@ -33,7 +33,7 @@ spec:
         - matchExpressions:
             - key: app.kubernetes.io/name
               operator: In
-              values: [bazarr, jellyfin, bindery, calibre-web-automated, audiobookshelf]
+              values: [bazarr, jellyfin, bindery, audiobookshelf]
       toPorts:
         - ports:
             - port: "8888"
@@ -378,31 +378,6 @@ spec:
       toPorts:
         - ports:
             - port: "13378"
-              protocol: TCP
----
-# Metadata and the Kobo store through Gluetun's HTTP proxy; OIDC to Authentik direct.
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: calibre-web-automated
-  namespace: media
-spec:
-  endpointSelector:
-    matchLabels:
-      app.kubernetes.io/name: calibre-web-automated
-  egress:
-    - toEndpoints:
-        - matchLabels:
-            app.kubernetes.io/name: qbittorrent
-      toPorts:
-        - ports:
-            - port: "8888"
-              protocol: TCP
-    - toFQDNs:
-        - matchName: auth.barnes.biz
-      toPorts:
-        - ports:
-            - port: "443"
               protocol: TCP
 ---
 apiVersion: cilium.io/v2

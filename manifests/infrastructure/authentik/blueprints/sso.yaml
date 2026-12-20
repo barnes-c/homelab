@@ -250,54 +250,7 @@ entries:
       group: !KeyOf headscale-users
       order: 0
 
-  # Book servers (LAN-only). OIDC is set in each app's UI; only the provider side lives here.
-  - model: authentik_providers_oauth2.oauth2provider
-    id: calibre-web-automated-provider
-    state: present
-    identifiers:
-      name: Calibre-Web Automated
-    attrs:
-      authorization_flow:
-        !Find [
-          authentik_flows.flow,
-          [slug, default-provider-authorization-explicit-consent],
-        ]
-      invalidation_flow:
-        !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
-      client_type: confidential
-      grant_types: [authorization_code, refresh_token]
-      client_id: !Env CALIBRE_WEB_AUTOMATED_CLIENT_ID
-      client_secret: !Env CALIBRE_WEB_AUTOMATED_CLIENT_SECRET
-      redirect_uris:
-        - url: "https://books.barnes.biz/login/generic/authorized"
-          matching_mode: "strict"
-      signing_key:
-        !Find [
-          authentik_crypto.certificatekeypair,
-          [name, "authentik Self-signed Certificate"],
-        ]
-      property_mappings:
-        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, openid]]
-        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, email]]
-        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, profile]]
-
-  - model: authentik_core.application
-    id: calibre-web-automated-app
-    state: present
-    identifiers:
-      slug: calibre-web-automated
-    attrs:
-      name: Calibre-Web Automated
-      provider: !KeyOf calibre-web-automated-provider
-      meta_launch_url: https://books.barnes.biz
-
-  - model: authentik_policies.policybinding
-    state: present
-    identifiers:
-      target: !KeyOf calibre-web-automated-app
-      group: !KeyOf book-readers
-      order: 0
-
+  # Book server (LAN-only). OIDC is set in its UI; only the provider side lives here.
   - model: authentik_providers_oauth2.oauth2provider
     id: audiobookshelf-provider
     state: present
@@ -316,9 +269,9 @@ entries:
       client_id: !Env AUDIOBOOKSHELF_CLIENT_ID
       client_secret: !Env AUDIOBOOKSHELF_CLIENT_SECRET
       redirect_uris:
-        - url: "https://audiobooks.barnes.biz/auth/openid/callback"
+        - url: "https://books.barnes.biz/auth/openid/callback"
           matching_mode: "strict"
-        - url: "https://audiobooks.barnes.biz/auth/openid/mobile-redirect"
+        - url: "https://books.barnes.biz/auth/openid/mobile-redirect"
           matching_mode: "strict"
       signing_key:
         !Find [
@@ -338,7 +291,7 @@ entries:
     attrs:
       name: Audiobookshelf
       provider: !KeyOf audiobookshelf-provider
-      meta_launch_url: https://audiobooks.barnes.biz
+      meta_launch_url: https://books.barnes.biz
 
   - model: authentik_policies.policybinding
     state: present
