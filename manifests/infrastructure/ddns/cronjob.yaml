@@ -41,7 +41,7 @@ spec:
                 - name: ZONE
                   value: barnes.biz
                 - name: RECORDS
-                  value: "@,www,blog,comments,stats,auth,img,headscale"
+                  value: "@,www,blog,comments,stats,auth,img,headscale,mail"
               command:
                 - sh
                 - -c
