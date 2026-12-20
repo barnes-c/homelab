@@ -1,0 +1,106 @@
+# Syncs TRaSH Guides custom formats and quality profiles into Sonarr and Radarr.
+# See barnes-c/homelab-issues#122.
+controllers:
+  main:
+    type: cronjob
+    cronjob:
+      schedule: "30 4 * * *"
+      concurrencyPolicy: Forbid
+      successfulJobsHistory: 1
+      failedJobsHistory: 1
+      backoffLimit: 0
+    containers:
+      main:
+        image:
+          repository: ghcr.io/recyclarr/recyclarr
+          tag: 9.2.0@sha256:943f593c32a28ef808a29e376adee475ec3fd17bfa85289285e3c5c18a4a1d9b
+        args: ["recyclarr", "sync"]
+        env:
+          SONARR_API_KEY:
+            valueFrom:
+              secretKeyRef:
+                name: recyclarr-api-keys
+                key: sonarr
+          RADARR_API_KEY:
+            valueFrom:
+              secretKeyRef:
+                name: recyclarr-api-keys
+                key: radarr
+        probes:
+          liveness:
+            enabled: false
+          readiness:
+            enabled: false
+          startup:
+            enabled: false
+        resources:
+          requests:
+            cpu: 50m
+            memory: 256Mi
+          limits:
+            cpu: 1000m
+            memory: 768Mi
+
+configMaps:
+  config:
+    data:
+      recyclarr.yml: |
+        sonarr:
+          sonarr:
+            base_url: http://sonarr:8989
+            api_key: !env_var SONARR_API_KEY
+            quality_definition:
+              type: series
+            quality_profiles:
+              - trash_id: 72dae194fc92bf828f32cde7744e51a1  # WEB-1080p
+                reset_unmatched_scores:
+                  enabled: true
+              - trash_id: d1498e7d189fbe6c7110ceaabb7473e6  # WEB-2160p
+                reset_unmatched_scores:
+                  enabled: true
+              - trash_id: 20e0fc959f1f1704bed501f23bdae76f  # [Anime] Remux-1080p
+                reset_unmatched_scores:
+                  enabled: true
+            custom_formats:
+              - trash_ids:
+                  - 418f50b10f1907201b6cfdf881f467b7  # Anime Dual Audio
+                assign_scores_to:
+                  # 101 prefers dual audio one tier up (TRaSH anime guide).
+                  - trash_id: 20e0fc959f1f1704bed501f23bdae76f
+                    score: 101
+
+        radarr:
+          radarr:
+            base_url: http://radarr:7878
+            api_key: !env_var RADARR_API_KEY
+            quality_definition:
+              type: movie
+            quality_profiles:
+              - trash_id: d1d67249d3890e49bc12e275d989a7e9  # HD Bluray + WEB
+                reset_unmatched_scores:
+                  enabled: true
+              - trash_id: 64fb5f9858489bdac2af690e27c8f42f  # UHD Bluray + WEB
+                reset_unmatched_scores:
+                  enabled: true
+              - trash_id: 722b624f9af1e492284c4bc842153a38  # [Anime] Remux-1080p
+                reset_unmatched_scores:
+                  enabled: true
+            custom_formats:
+              - trash_ids:
+                  - 4a3b087eea2ce012fcc1ce319259a3be  # Anime Dual Audio
+                assign_scores_to:
+                  - trash_id: 722b624f9af1e492284c4bc842153a38
+                    score: 101
+
+persistence:
+  config:
+    type: emptyDir
+    globalMounts:
+      - path: /config
+  recyclarr-yml:
+    type: configMap
+    identifier: config
+    globalMounts:
+      - path: /config/recyclarr.yml
+        subPath: recyclarr.yml
+        readOnly: true
