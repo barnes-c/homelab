@@ -42,6 +42,12 @@ entries:
     identifiers:
       name: Media Admins
 
+  - model: authentik_core.group
+    id: book-readers
+    state: present
+    identifiers:
+      name: Book Readers
+
   # Grafana
   - model: authentik_providers_oauth2.oauth2provider
     id: grafana-provider
@@ -244,6 +250,103 @@ entries:
       group: !KeyOf headscale-users
       order: 0
 
+  # Book servers (LAN-only). OIDC is set in each app's UI; only the provider side lives here.
+  - model: authentik_providers_oauth2.oauth2provider
+    id: calibre-web-automated-provider
+    state: present
+    identifiers:
+      name: Calibre-Web Automated
+    attrs:
+      authorization_flow:
+        !Find [
+          authentik_flows.flow,
+          [slug, default-provider-authorization-explicit-consent],
+        ]
+      invalidation_flow:
+        !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      client_type: confidential
+      grant_types: [authorization_code, refresh_token]
+      client_id: !Env CALIBRE_WEB_AUTOMATED_CLIENT_ID
+      client_secret: !Env CALIBRE_WEB_AUTOMATED_CLIENT_SECRET
+      redirect_uris:
+        - url: "https://books.barnes.biz/login/generic/authorized"
+          matching_mode: "strict"
+      signing_key:
+        !Find [
+          authentik_crypto.certificatekeypair,
+          [name, "authentik Self-signed Certificate"],
+        ]
+      property_mappings:
+        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, openid]]
+        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, email]]
+        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, profile]]
+
+  - model: authentik_core.application
+    id: calibre-web-automated-app
+    state: present
+    identifiers:
+      slug: calibre-web-automated
+    attrs:
+      name: Calibre-Web Automated
+      provider: !KeyOf calibre-web-automated-provider
+      meta_launch_url: https://books.barnes.biz
+
+  - model: authentik_policies.policybinding
+    state: present
+    identifiers:
+      target: !KeyOf calibre-web-automated-app
+      group: !KeyOf book-readers
+      order: 0
+
+  - model: authentik_providers_oauth2.oauth2provider
+    id: audiobookshelf-provider
+    state: present
+    identifiers:
+      name: Audiobookshelf
+    attrs:
+      authorization_flow:
+        !Find [
+          authentik_flows.flow,
+          [slug, default-provider-authorization-explicit-consent],
+        ]
+      invalidation_flow:
+        !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      client_type: confidential
+      grant_types: [authorization_code, refresh_token]
+      client_id: !Env AUDIOBOOKSHELF_CLIENT_ID
+      client_secret: !Env AUDIOBOOKSHELF_CLIENT_SECRET
+      redirect_uris:
+        - url: "https://audiobooks.barnes.biz/auth/openid/callback"
+          matching_mode: "strict"
+        - url: "https://audiobooks.barnes.biz/auth/openid/mobile-redirect"
+          matching_mode: "strict"
+      signing_key:
+        !Find [
+          authentik_crypto.certificatekeypair,
+          [name, "authentik Self-signed Certificate"],
+        ]
+      property_mappings:
+        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, openid]]
+        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, email]]
+        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, profile]]
+
+  - model: authentik_core.application
+    id: audiobookshelf-app
+    state: present
+    identifiers:
+      slug: audiobookshelf
+    attrs:
+      name: Audiobookshelf
+      provider: !KeyOf audiobookshelf-provider
+      meta_launch_url: https://audiobooks.barnes.biz
+
+  - model: authentik_policies.policybinding
+    state: present
+    identifiers:
+      target: !KeyOf audiobookshelf-app
+      group: !KeyOf book-readers
+      order: 0
+
   # Media admin UIs, proxied by the standalone outpost in the media namespace (LAN-only).
   # Its token is sealed in media; the embedded outpost stays disabled. See barnes-c/homelab-issues#88.
   - model: authentik_providers_proxy.proxyprovider
@@ -416,6 +519,40 @@ entries:
       group: !KeyOf media-admins
       order: 0
 
+  - model: authentik_providers_proxy.proxyprovider
+    id: bindery-provider
+    state: present
+    identifiers:
+      name: Bindery
+    attrs:
+      mode: proxy
+      external_host: https://bindery.barnes.biz
+      internal_host: http://bindery.media.svc.cluster.local:8787
+      authorization_flow:
+        !Find [
+          authentik_flows.flow,
+          [slug, default-provider-authorization-explicit-consent],
+        ]
+      invalidation_flow:
+        !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+
+  - model: authentik_core.application
+    id: bindery-app
+    state: present
+    identifiers:
+      slug: bindery
+    attrs:
+      name: Bindery
+      provider: !KeyOf bindery-provider
+      meta_launch_url: https://bindery.barnes.biz
+
+  - model: authentik_policies.policybinding
+    state: present
+    identifiers:
+      target: !KeyOf bindery-app
+      group: !KeyOf media-admins
+      order: 0
+
   - model: authentik_outposts.outpost
     state: present
     identifiers:
@@ -428,5 +565,6 @@ entries:
         - !KeyOf prowlarr-provider
         - !KeyOf bazarr-provider
         - !KeyOf qbittorrent-provider
+        - !KeyOf bindery-provider
       config:
         authentik_host: https://auth.barnes.biz

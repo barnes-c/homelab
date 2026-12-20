@@ -26,6 +26,7 @@ controllers:
               secretKeyRef:
                 name: recyclarr-api-keys
                 key: radarr
+        # common.yaml turns probes on; on a CronJob they render as port-less tcpSocket checks.
         probes:
           liveness:
             enabled: false

@@ -146,3 +146,75 @@ spec:
           apiVersion: generators.external-secrets.io/v1alpha1
           kind: Password
           name: oidc-headscale
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: oidc-calibre-web-automated
+  namespace: authentik
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  length: 48
+  symbols: 0
+  noUpper: false
+  allowRepeat: true
+  secretKeys:
+    - CALIBRE_WEB_AUTOMATED_CLIENT_ID
+    - CALIBRE_WEB_AUTOMATED_CLIENT_SECRET
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: oidc-calibre-web-automated
+  namespace: authentik
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  refreshPolicy: CreatedOnce
+  target:
+    name: oidc-calibre-web-automated
+    creationPolicy: Orphan
+    immutable: true
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: oidc-calibre-web-automated
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: oidc-audiobookshelf
+  namespace: authentik
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  length: 48
+  symbols: 0
+  noUpper: false
+  allowRepeat: true
+  secretKeys:
+    - AUDIOBOOKSHELF_CLIENT_ID
+    - AUDIOBOOKSHELF_CLIENT_SECRET
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: oidc-audiobookshelf
+  namespace: authentik
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  refreshPolicy: CreatedOnce
+  target:
+    name: oidc-audiobookshelf
+    creationPolicy: Orphan
+    immutable: true
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: oidc-audiobookshelf
