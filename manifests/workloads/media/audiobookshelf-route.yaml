@@ -11,7 +11,7 @@ spec:
       namespace: gateway
       sectionName: https
   hostnames:
-    - audiobooks.barnes.biz
+    - books.barnes.biz
   rules:
     - matches:
         - path:
