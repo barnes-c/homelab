@@ -22,6 +22,7 @@ controllers:
           BINDERY_OIDC_REDIRECT_BASE_URL: https://books-add.barnes.biz
           BINDERY_OIDC_DEFAULT_ROLE: requester
           BINDERY_OIDC_ADMIN_GROUP: Media Admins
+          BINDERY_LOCAL_AUTH_ENABLED: "false"
           # Provider id "authentik"; the secret only goes to this issuer.
           BINDERY_OIDC_AUTHENTIK_ISSUER: https://auth.barnes.biz/application/o/bindery/
           BINDERY_OIDC_AUTHENTIK_CLIENT_SECRET:
