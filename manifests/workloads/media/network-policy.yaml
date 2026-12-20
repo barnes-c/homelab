@@ -107,7 +107,7 @@ spec:
         - matchExpressions:
             - key: app.kubernetes.io/name
               operator: In
-              values: [prowlarr, bazarr, seerr, authentik-proxy]
+              values: [prowlarr, bazarr, seerr, authentik-proxy, recyclarr]
       toPorts:
         - ports:
             - port: "8989"
@@ -157,7 +157,7 @@ spec:
         - matchExpressions:
             - key: app.kubernetes.io/name
               operator: In
-              values: [prowlarr, bazarr, seerr, authentik-proxy]
+              values: [prowlarr, bazarr, seerr, authentik-proxy, recyclarr]
       toPorts:
         - ports:
             - port: "7878"
@@ -188,6 +188,38 @@ spec:
         - matchPattern: "*.radarr.video"
         - matchName: image.tmdb.org
         - matchName: radarr.servarr.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+---
+# Guide data comes from a git clone of TRaSH-Guides on GitHub.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: recyclarr
+  namespace: media
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: recyclarr
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: sonarr
+      toPorts:
+        - ports:
+            - port: "8989"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: radarr
+      toPorts:
+        - ports:
+            - port: "7878"
+              protocol: TCP
+    - toFQDNs:
+        - matchName: github.com
       toPorts:
         - ports:
             - port: "443"

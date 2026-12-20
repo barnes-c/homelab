@@ -61,6 +61,8 @@ prompt QBT_WG_ADDRESS        "Mullvad WireGuard address, e.g. 10.x.x.x/32 (qbitt
 prompt MONITORING_WG_KEY     "Mullvad WireGuard private key (blackbox-exporter-external)"
 prompt MONITORING_WG_ADDRESS "Mullvad WireGuard address, e.g. 10.x.x.x/32 (blackbox-exporter-external)" false
 prompt MEDIA_OUTPOST_TOKEN   "Authentik outpost token (Outposts → media → View Deployment Info)"
+prompt SONARR_API_KEY        "Sonarr API key (Settings → General)"
+prompt RADARR_API_KEY        "Radarr API key (Settings → General)"
 echo ""
 echo "=== Sealing secrets ==="
 
@@ -133,6 +135,11 @@ seal monitoring vpn-wireguard \
 seal media authentik-outpost-token \
   "$MANIFESTS/workloads/media/authentik-outpost-token.yaml" \
   --from-literal=token="$MEDIA_OUTPOST_TOKEN"
+
+seal media recyclarr-api-keys \
+  "$MANIFESTS/workloads/media/recyclarr-api-keys.yaml" \
+  --from-literal=sonarr="$SONARR_API_KEY" \
+  --from-literal=radarr="$RADARR_API_KEY"
 
 echo ""
 echo "Done. Review the files, then commit and push."

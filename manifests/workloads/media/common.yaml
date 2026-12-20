@@ -16,7 +16,6 @@ defaultPodOptions:
 
 controllers:
   main:
-    strategy: Recreate
     defaultContainerOptions:
       securityContext:
         allowPrivilegeEscalation: false
