@@ -49,8 +49,7 @@ jobs:
             echo EOF
           } >> "$GITHUB_OUTPUT"
 
-      # Fork with the env input until upstream releases it. See barnes-c/homelab-issues#107.
-      - uses: barnes-c/action-setup-authentik@9750b30106d63ddc59b633344b011bdf0cf1ea5a
+      - uses: goauthentik/action-setup-authentik@8bd31774f3d09450ad07b6040c20b7c9352ef29c # v3.5.0
         if: steps.changes.outputs.relevant == 'true'
         with:
           version: ${{ steps.inputs.outputs.image }}
