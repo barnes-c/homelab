@@ -92,13 +92,13 @@ scrapeConfigs:
           - https://tv-add.barnes.biz/api/v1/settings/public
           - https://headscale.barnes.biz:8443/health
           - https://books.barnes.biz/healthcheck
+          - https://books-add.barnes.biz/api/v1/health
       - targets:
           - https://sonarr.barnes.biz
           - https://radarr.barnes.biz
           - https://prowlarr.barnes.biz
           - https://bazarr.barnes.biz
           - https://qbittorrent.barnes.biz
-          - https://books-add.barnes.biz
         labels:
           module: http_outpost_redirect
       - targets:

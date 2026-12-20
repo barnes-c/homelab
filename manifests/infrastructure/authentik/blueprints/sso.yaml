@@ -300,6 +300,63 @@ entries:
       group: !KeyOf book-readers
       order: 0
 
+  # Bindery: Book Readers sign in as requesters, Media Admins become admins
+  # (BINDERY_OIDC_ADMIN_GROUP). The provider entry itself is added once in Bindery's UI.
+  - model: authentik_providers_oauth2.oauth2provider
+    id: bindery-provider
+    state: present
+    identifiers:
+      # Not "Bindery": provider names are unique and the old proxy provider may still exist.
+      name: Bindery OIDC
+    attrs:
+      authorization_flow:
+        !Find [
+          authentik_flows.flow,
+          [slug, default-provider-authorization-explicit-consent],
+        ]
+      invalidation_flow:
+        !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      client_type: confidential
+      grant_types: [authorization_code, refresh_token]
+      client_id: !Env BINDERY_CLIENT_ID
+      client_secret: !Env BINDERY_CLIENT_SECRET
+      redirect_uris:
+        - url: "https://books-add.barnes.biz/api/v1/auth/oidc/authentik/callback"
+          matching_mode: "strict"
+      signing_key:
+        !Find [
+          authentik_crypto.certificatekeypair,
+          [name, "authentik Self-signed Certificate"],
+        ]
+      property_mappings:
+        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, openid]]
+        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, email]]
+        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, profile]]
+
+  - model: authentik_core.application
+    id: bindery-app
+    state: present
+    identifiers:
+      slug: bindery
+    attrs:
+      name: Bindery
+      provider: !KeyOf bindery-provider
+      meta_launch_url: https://books-add.barnes.biz
+
+  - model: authentik_policies.policybinding
+    state: present
+    identifiers:
+      target: !KeyOf bindery-app
+      group: !KeyOf book-readers
+      order: 0
+
+  - model: authentik_policies.policybinding
+    state: present
+    identifiers:
+      target: !KeyOf bindery-app
+      group: !KeyOf media-admins
+      order: 1
+
   # Media admin UIs, proxied by the standalone outpost in the media namespace (LAN-only).
   # Its token is sealed in media; the embedded outpost stays disabled. See barnes-c/homelab-issues#88.
   - model: authentik_providers_proxy.proxyprovider
@@ -472,40 +529,6 @@ entries:
       group: !KeyOf media-admins
       order: 0
 
-  - model: authentik_providers_proxy.proxyprovider
-    id: bindery-provider
-    state: present
-    identifiers:
-      name: Bindery
-    attrs:
-      mode: proxy
-      external_host: https://books-add.barnes.biz
-      internal_host: http://bindery.media.svc.cluster.local:8787
-      authorization_flow:
-        !Find [
-          authentik_flows.flow,
-          [slug, default-provider-authorization-explicit-consent],
-        ]
-      invalidation_flow:
-        !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
-
-  - model: authentik_core.application
-    id: bindery-app
-    state: present
-    identifiers:
-      slug: bindery
-    attrs:
-      name: Bindery
-      provider: !KeyOf bindery-provider
-      meta_launch_url: https://books-add.barnes.biz
-
-  - model: authentik_policies.policybinding
-    state: present
-    identifiers:
-      target: !KeyOf bindery-app
-      group: !KeyOf media-admins
-      order: 0
-
   - model: authentik_outposts.outpost
     state: present
     identifiers:
@@ -518,6 +541,5 @@ entries:
         - !KeyOf prowlarr-provider
         - !KeyOf bazarr-provider
         - !KeyOf qbittorrent-provider
-        - !KeyOf bindery-provider
       config:
         authentik_host: https://auth.barnes.biz
