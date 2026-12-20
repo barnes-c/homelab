@@ -17,7 +17,7 @@ spec:
         exclude: values.yaml
     - repoURL: ghcr.io/immich-app/immich-charts
       chart: immich
-      targetRevision: 0.13.4
+      targetRevision: 0.14.0
       helm:
         # Until immich-app/immich-charts#428 drops the remote schema $ref. See barnes-c/homelab-issues#116
         skipSchemaValidation: true
