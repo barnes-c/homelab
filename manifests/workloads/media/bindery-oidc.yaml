@@ -1,0 +1,42 @@
+# Reads Bindery's OIDC client secret from the authentik namespace;
+# see manifests/infrastructure/authentik/oidc-client-readers.yaml.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: authentik-oidc-reader
+  namespace: media
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: authentik
+  namespace: media
+spec:
+  provider:
+    kubernetes:
+      remoteNamespace: authentik
+      server:
+        caProvider:
+          type: ConfigMap
+          name: kube-root-ca.crt
+          key: ca.crt
+      auth:
+        serviceAccount:
+          name: authentik-oidc-reader
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: bindery-oidc
+  namespace: media
+spec:
+  secretStoreRef:
+    kind: SecretStore
+    name: authentik
+  target:
+    name: bindery-oidc
+  data:
+    - secretKey: client-secret
+      remoteRef:
+        key: oidc-bindery
+        property: BINDERY_CLIENT_SECRET

@@ -337,7 +337,8 @@ spec:
             - port: "443"
               protocol: TCP
 ---
-# Metadata only through Gluetun's HTTP proxy (BINDERY_OUTBOUND_PROXY in bindery/values.yaml).
+# Metadata only through Gluetun's HTTP proxy (BINDERY_OUTBOUND_PROXY in bindery/values.yaml);
+# OIDC to Authentik direct.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -347,15 +348,13 @@ spec:
   endpointSelector:
     matchLabels:
       app.kubernetes.io/name: bindery
-  ingress:
-    - fromEndpoints:
-        - matchLabels:
-            app.kubernetes.io/name: authentik-proxy
+  egress:
+    - toFQDNs:
+        - matchName: auth.barnes.biz
       toPorts:
         - ports:
-            - port: "8787"
+            - port: "443"
               protocol: TCP
-  egress:
     - toEndpoints:
         - matchLabels:
             app.kubernetes.io/name: qbittorrent
@@ -424,7 +423,7 @@ spec:
     matchExpressions:
       - key: app.kubernetes.io/name
         operator: In
-        values: [sonarr, radarr, prowlarr, bazarr, qbittorrent, bindery]
+        values: [sonarr, radarr, prowlarr, bazarr, qbittorrent]
   ingressDeny:
     - fromEntities:
         - ingress
@@ -473,13 +472,6 @@ spec:
       toPorts:
         - ports:
             - port: "8080"
-              protocol: TCP
-    - toEndpoints:
-        - matchLabels:
-            app.kubernetes.io/name: bindery
-      toPorts:
-        - ports:
-            - port: "8787"
               protocol: TCP
     # Outpost API and websocket, like Immich's OIDC (resolves to the public Gateway).
     - toFQDNs:
