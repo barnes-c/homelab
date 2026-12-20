@@ -12,7 +12,7 @@ spec:
       namespace: gateway
       sectionName: https
   hostnames:
-    - bindery.barnes.biz
+    - books-add.barnes.biz
   rules:
     - matches:
         - path:

@@ -526,7 +526,7 @@ entries:
       name: Bindery
     attrs:
       mode: proxy
-      external_host: https://bindery.barnes.biz
+      external_host: https://books-add.barnes.biz
       internal_host: http://bindery.media.svc.cluster.local:8787
       authorization_flow:
         !Find [
@@ -544,7 +544,7 @@ entries:
     attrs:
       name: Bindery
       provider: !KeyOf bindery-provider
-      meta_launch_url: https://bindery.barnes.biz
+      meta_launch_url: https://books-add.barnes.biz
 
   - model: authentik_policies.policybinding
     state: present

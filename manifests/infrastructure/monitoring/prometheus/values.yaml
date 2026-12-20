@@ -99,7 +99,7 @@ scrapeConfigs:
           - https://prowlarr.barnes.biz
           - https://bazarr.barnes.biz
           - https://qbittorrent.barnes.biz
-          - https://bindery.barnes.biz
+          - https://books-add.barnes.biz
         labels:
           module: http_outpost_redirect
       - targets:
