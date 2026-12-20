@@ -72,6 +72,10 @@ server:
     timeoutSeconds: 5
 
 worker:
+  # An old worker without new envFrom Secrets must not import blueprints.
+  # See barnes-c/homelab-issues#131.
+  deploymentStrategy:
+    type: Recreate
   securityContext:
     runAsNonRoot: true
     runAsUser: 1000
