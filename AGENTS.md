@@ -72,8 +72,11 @@ both secrets (Keychain items `homelab-tofu-gitlab-token`, `homelab-tofu-state-pa
   kubelet-csr-approver); -1 platform (cert-manager, external-secrets, sealed-secrets, gateway,
   policies); 0 other infrastructure; 1 workloads and anything needing storage.
 - **Finalizers**: every app gets `resources-finalizer.argocd.argoproj.io`, except `argocd`,
-  `longhorn`, `cert-manager`, `external-secrets`, `sealed-secrets`, `gateway`. The `longhorn`
-  StorageClass is `Retain`; `longhorn-scratch` is `Delete`.
+  `longhorn`, `cert-manager`, `external-secrets`, `sealed-secrets`, `gateway`.
+- **StorageClasses** (all `Retain`): `longhorn` (default), 2 replicas on pi5-cp-01 and the CM5s, for
+  app state; `longhorn-large`, 2 replicas on pi5-cp-01 and pi4-wk-01, for data too big for the
+  CM5s; `longhorn-bulk`, 1 replica on pi5-cp-01, for data that can be downloaded again. Caches use
+  an `emptyDir`.
 - **Helm values** live in `manifests/<group>/<app>/values.yaml` via a `$values` source (multi-chart
   apps: `<app>/<chart>/values.yaml`). If the app also syncs that directory, add
   `directory.exclude: values.yaml`.

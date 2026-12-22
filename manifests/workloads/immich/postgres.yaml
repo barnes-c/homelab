@@ -15,9 +15,16 @@ spec:
       labels:
         app: immich-postgres
     spec:
-      # The volume's only replica is on pi5-cp-01; elsewhere every read crosses the network.
-      nodeSelector:
-        kubernetes.io/hostname: pi5-cp-01
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values:
+                      - pi5-cp-01
       securityContext:
         seccompProfile:
           type: RuntimeDefault

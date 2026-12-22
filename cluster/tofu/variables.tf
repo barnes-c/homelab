@@ -64,7 +64,7 @@ variable "nodes" {
     data_disk          = optional(string)
     ephemeral_max_size = optional(string)
     longhorn_min_size  = optional(string)
-    longhorn_tag       = optional(string)
+    longhorn_tags      = optional(list(string), [])
 
     # Keys are /sys paths with dots for slashes.
     sysfs = optional(map(string), {})
@@ -85,7 +85,7 @@ variable "nodes" {
       data_disk          = "disk.dev_path == '/dev/md127'"
       ephemeral_max_size = "300GiB"
       longhorn_min_size  = "500GiB"
-      longhorn_tag       = "persistent"
+      longhorn_tags      = ["fast", "large", "bulk"]
       rp1_ethernet       = true
 
       # Fan PWM enabled at 0% rather than disabled: on disable the rp1-pwm driver drops the
@@ -104,7 +104,7 @@ variable "nodes" {
       data_disk          = "disk.model == 'PSSD T7'"
       ephemeral_max_size = "50GiB"
       longhorn_min_size  = "400GiB"
-      longhorn_tag       = "scratch"
+      longhorn_tags      = ["large"]
     }
 
     # CM5s: Talos on the eMMC, data on a Transcend 256GB NVMe. Same model on both, so pinned by wwid.
@@ -115,7 +115,7 @@ variable "nodes" {
       data_disk          = "disk.wwid == 'eui.00000000000000007c35485256bde646'"
       ephemeral_max_size = "50GiB"
       longhorn_min_size  = "100GiB"
-      longhorn_tag       = "scratch"
+      longhorn_tags      = ["fast"]
       rp1_ethernet       = true
     }
 
@@ -126,7 +126,7 @@ variable "nodes" {
       data_disk          = "disk.wwid == 'eui.00000000000000007c35485256bde5a1'"
       ephemeral_max_size = "50GiB"
       longhorn_min_size  = "100GiB"
-      longhorn_tag       = "scratch"
+      longhorn_tags      = ["fast"]
       rp1_ethernet       = true
     }
   }
