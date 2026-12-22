@@ -128,7 +128,7 @@ spec:
             - port: "3000"
               protocol: TCP
 ---
-# Each node's Talos sends its kernel log to the node-local pod (fluent-bit-kmsg.yaml).
+# Talos kernel and service logs (fluent-bit-kmsg.yaml).
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -144,4 +144,6 @@ spec:
       toPorts:
         - ports:
             - port: "6050"
+              protocol: TCP
+            - port: "6051"
               protocol: TCP

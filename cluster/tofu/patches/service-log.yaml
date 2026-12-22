@@ -1,0 +1,7 @@
+# No separate document kind yet, see siderolabs/talos#15385.
+version: v1alpha1
+machine:
+  logging:
+    destinations:
+      - endpoint: tcp://10.96.0.50:6051
+        format: json_lines
