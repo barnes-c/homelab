@@ -33,6 +33,6 @@ jobs:
         if: steps.changes.outputs.relevant == 'true'
         shell: bash
         env:
-          RENOVATE_IMAGE: ghcr.io/renovatebot/renovate:45.45.3@sha256:87939d14a09bd12fb0ce508e7ec9dfe8b69c4be417cf356ae94440b22edbf720
+          RENOVATE_IMAGE: ghcr.io/renovatebot/renovate:45.47.3@sha256:e7d8d757b5638921e429fb76f7e4bb36ce6b34b7ff737ab028cac272997405a5
         run: |
           docker run --rm -v "$PWD:/work:ro" -w /work --entrypoint renovate-config-validator "$RENOVATE_IMAGE" --strict
