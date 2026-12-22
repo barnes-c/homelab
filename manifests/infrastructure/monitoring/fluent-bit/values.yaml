@@ -211,10 +211,10 @@ config:
         Record  node ${NODE_NAME}
 
     [FILTER]
-        Name    modify
-        Match   talos
-        Rename  talos-service service
-        Copy    talos-level level
+        Name         modify
+        Match        talos
+        Hard_rename  talos-service service
+        Copy         talos-level level
 
     # Already shipped by the kmsg input.
     [FILTER]
