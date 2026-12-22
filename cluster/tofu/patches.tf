@@ -7,10 +7,10 @@ locals {
   # only while the node has no disk yet.
   longhorn_node_config = {
     for k, v in var.nodes : k => {
-      labels = { for t in [v.longhorn_tag] : "node.longhorn.io/create-default-disk" => "config" if t != null }
+      labels = { for t in [v.longhorn_tags] : "node.longhorn.io/create-default-disk" => "config" if length(t) > 0 }
       annotations = {
-        for t in [v.longhorn_tag] : "node.longhorn.io/default-disks-config" =>
-        format("[{\"path\":\"/var/mnt/longhorn\",\"allowScheduling\":true,\"tags\":[%q]}]", t) if t != null
+        for t in [v.longhorn_tags] : "node.longhorn.io/default-disks-config" =>
+        jsonencode([{ path = "/var/mnt/longhorn", allowScheduling = true, tags = t }]) if length(t) > 0
       }
     }
   }
@@ -38,7 +38,7 @@ locals {
         file("${local.patches_dir}/controlplane/node-delete.yaml"),
         templatefile("${local.patches_dir}/controlplane/node.yaml.tftpl", local.longhorn_node_config[k]),
       ] : [],
-      v.role == "worker" && v.longhorn_tag != null ? [
+      v.role == "worker" && length(v.longhorn_tags) > 0 ? [
         templatefile("${local.patches_dir}/worker/node-labels.yaml.tftpl", local.longhorn_node_config[k]),
       ] : [],
       v.data_disk != null ? [

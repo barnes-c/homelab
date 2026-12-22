@@ -1,0 +1,17 @@
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: longhorn-bulk
+  annotations:
+    # StorageClass parameters are immutable, so a change has to delete and recreate it.
+    argocd.argoproj.io/sync-options: Replace=true,Force=true
+provisioner: driver.longhorn.io
+allowVolumeExpansion: true
+reclaimPolicy: Retain
+volumeBindingMode: Immediate
+parameters:
+  numberOfReplicas: "1"
+  diskSelector: bulk
+  dataLocality: disabled
+  staleReplicaTimeout: "30"
+  fsType: ext4

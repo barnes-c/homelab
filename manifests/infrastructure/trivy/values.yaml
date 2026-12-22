@@ -5,7 +5,7 @@ operator:
   # node-collector mounts kubeadm host paths Talos doesn't have, and its hostPath volumes
   # would need a privileged namespace.
   infraAssessmentScannerEnabled: false
-  # One server keeps the vulnerability DB on a PVC instead of every scan job downloading it.
+  # One server keeps the vulnerability DB instead of every scan job downloading it.
   builtInTrivyServer: true
   # SbomReports (~70 MB across the cluster) OOM the ArgoCD controller, which watches every CRD.
   sbomGenerationEnabled: false
@@ -24,7 +24,7 @@ trivyOperator:
       type: RuntimeDefault
 
 trivy:
-  storageClassName: longhorn-scratch
+  storageClassEnabled: false
   timeout: 10m0s
   ignoreUnfixed: true
   server:
@@ -35,6 +35,7 @@ trivy:
       limits:
         cpu: 1000m
         memory: 1Gi
+        ephemeral-storage: 5Gi
     securityContext:
       allowPrivilegeEscalation: false
       capabilities:

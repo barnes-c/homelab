@@ -2,13 +2,18 @@ defaultSettings:
   # Matches the UserVolumeConfig named "longhorn" in cluster/tofu; Talos mounts
   # user volumes at /var/mnt/<name>.
   defaultDataPath: /var/mnt/longhorn
-  defaultReplicaCount: "1"
+  defaultReplicaCount: "2"
+  # Lets the 500Gi immich-library keep a replica on the 446 GB pi4-wk-01 disk.
+  # See barnes-c/homelab-issues#149.
+  storageOverProvisioningPercentage: "200"
   replicaAutoBalance: disabled
-  # Persistent volumes have one replica, so the default (block-if-contains-last-replica)
-  # blocks every drain of pi5-cp-01. This lets it proceed once evicted pods have detached,
-  # which only happens because their workloads are pinned to pi5-cp-01; otherwise they
-  # reattach elsewhere and keep the replica running. See barnes-c/homelab-issues#97.
+  # media-data has one replica, so the default (block-if-contains-last-replica) blocks every
+  # drain of pi5-cp-01. This lets it proceed once the media pods, pinned there, have detached.
+  # See barnes-c/homelab-issues#97.
   nodeDrainPolicy: allow-if-replica-is-stopped
+  # Kubernetes never removes pods from a dead node, so their volumes could not attach elsewhere.
+  # See barnes-c/homelab-issues#149.
+  nodeDownPodDeletionPolicy: delete-both-statefulset-and-deployment-pod
   # A stale engine left behind by an engine move otherwise blocks draining its node.
   orphanResourceAutoDeletion: instance
   # Moves existing volumes onto the new engine after a Longhorn upgrade; otherwise they keep
@@ -31,12 +36,10 @@ defaultSettings:
 # Retiring an app (finalizer cascade) deletes its PVCs; Retain keeps the volume and its data.
 persistence:
   reclaimPolicy: Retain
-  # Persistent data lives only on pi5-cp-01, whose disk is a RAID1 mirror; a second
-  # replica on the other node would add little. Scratch data uses longhorn-scratch instead.
-  defaultClassReplicaCount: 1
+  defaultClassReplicaCount: 2
   defaultDiskSelector:
     enable: true
-    selector: persistent
+    selector: fast
 preUpgradeChecker:
   jobEnabled: false
 longhornManager:
