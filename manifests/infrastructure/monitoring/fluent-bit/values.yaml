@@ -88,6 +88,15 @@ config:
         Format         json
         Mem_Buf_Limit  5MB
 
+    # Talos service logs (etcd, kubelet, ...).
+    [INPUT]
+        Name           tcp
+        Tag            talos
+        Listen         0.0.0.0
+        Port           6051
+        Format         json
+        Mem_Buf_Limit  5MB
+
   filters: |
     [FILTER]
         Name                kubernetes
@@ -196,6 +205,23 @@ config:
         Match kmsg
         Copy  talos-level level
 
+    [FILTER]
+        Name    record_modifier
+        Match   talos
+        Record  node ${NODE_NAME}
+
+    [FILTER]
+        Name    modify
+        Match   talos
+        Rename  talos-service service
+        Copy    talos-level level
+
+    # Already shipped by the kmsg input.
+    [FILTER]
+        Name     grep
+        Match    talos
+        Exclude  service ^kernel$
+
   outputs: |
     [OUTPUT]
         Name                 loki
@@ -213,6 +239,14 @@ config:
         Port        3100
         Labels      job=talos-kernel
         Label_Keys  $node
+
+    [OUTPUT]
+        Name        loki
+        Match       talos
+        Host        loki.monitoring.svc.cluster.local
+        Port        3100
+        Labels      job=talos-service
+        Label_Keys  $node,$service
 
   extraFiles:
     loki-labels.json: |

@@ -25,6 +25,7 @@ locals {
         templatefile("${local.patches_dir}/firewall.yaml.tftpl", { node_ips = sort([for n in var.nodes : n.ip]) }),
         file("${local.patches_dir}/watchdog.yaml"),
         file("${local.patches_dir}/kmsg-log.yaml"),
+        file("${local.patches_dir}/service-log.yaml"),
       ],
       v.role == "controlplane" ? [
         file("${local.patches_dir}/controlplane/disable-flannel.yaml"),
