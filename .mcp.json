@@ -6,7 +6,7 @@
         "-t",
         "stdio",
         "--enabled-tools",
-        "search,datasource,prometheus,loki,dashboard,folder,navigation,annotations"
+        "search,datasource,prometheus,loki,dashboard,folder,navigation,annotations,alerting"
       ],
       "env": {
         "GRAFANA_URL": "https://monitoring.barnes.biz",

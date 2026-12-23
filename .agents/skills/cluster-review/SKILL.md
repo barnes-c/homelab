@@ -35,8 +35,11 @@ Run these in parallel:
    - blackbox probes: the same two queries with `probe_success`
    - restarts, including pods that are gone:
      `sum by (namespace, container) (increase(kube_pod_container_status_restarts_total[24h])) > 0`
-   - firing alerts: `ALERTS{alertstate="firing"}`
-3. **Loki:** errors and warnings per namespace and container, in 6-hour steps:
+3. **Alerts:** `alerting_manage_rules` with `operation: list` and
+   `states: [firing, pending, nodata, error]`; `null` means none. Grafana manages the alert rules, so
+   the Prometheus metric `ALERTS` is always empty. Also list the silences with
+   `alerting_manage_silences`: a silenced alert is still a problem.
+4. **Loki:** errors and warnings per namespace and container, in 6-hour steps:
    `sum by (namespace, container) (count_over_time({job="fluent-bit"} | detected_level=~"error|warn" [6h]))`.
    Then read samples of the noisiest and of anything new. Do the same for `{job="talos-service"}` by
    `node, service` and `{job="talos-kernel"}` by `node`. Regex line filters over all namespaces for
