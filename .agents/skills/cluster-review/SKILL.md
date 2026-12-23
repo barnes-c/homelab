@@ -1,7 +1,7 @@
 ---
 name: cluster-review
 description: Review the homelab cluster for problems in the last 24 hours and file or update one issue per ongoing problem in homelab-issues. It writes to GitHub, so use it only when the user asks for the cluster or SRE review, not for a quick question about cluster health.
-argument-hint: "[dry-run]"
+argument-hint: "[dry-run | fix]"
 ---
 
 # Cluster review
@@ -9,11 +9,14 @@ argument-hint: "[dry-run]"
 Find problems of the last 24 hours that are still going on, find their likely cause, and record each
 one in `barnes-c/homelab-issues`. Ignore one-off errors that have stopped.
 
-Arguments: `$ARGUMENTS`. With `dry-run`, print what would be filed and write nothing to GitHub.
+Arguments: `$ARGUMENTS`
+
+- `dry-run`: print what would be filed and write nothing to GitHub.
+- `fix`: also open PRs for problems with a confirmed cause, see step 5.
 
 ## Rules
 
-- Read-only on the cluster: report fixes, never apply them.
+- Read-only on the cluster: never apply a fix to it directly.
 - Needs the LAN or VPN, and `kubectl` outside the sandbox. Use plain `kubectl` and the `grafana` MCP
   server, see "Agent access" in `AGENTS.md`. If one of them can't be reached, name the checks that
   didn't run. A review with missing checks never passes.
@@ -79,10 +82,18 @@ Search the open issues for the same cause, not just the same words, and read the
 Both contain the symptom and since when, the evidence (exact queries, log lines and UTC timestamps),
 the suspected cause, and a suggested fix if there is one.
 
-## 5. Summary
+## 5. Fix
 
-End with a short summary: each problem with its issue link and whether it is new, updated or unchanged,
-then the checks that didn't run. The last line is the result:
+Only with `fix`. Follow "Agent pull requests" in `AGENTS.md`. Open a PR only if the evidence confirms
+the cause, the cause is in this repo's config, and the change is small with one obvious way to do it.
+Never raise a limit, silence an alert or loosen a policy just to make the symptom go away. Leave
+storage, node and Talos changes to the user. Link the PR in the issue; it stays open until the problem
+is gone from the cluster.
+
+## 6. Summary
+
+End with a short summary: each problem with its issue link, whether it is new, updated or unchanged, and
+its PR if there is one, then the checks that didn't run. The last line is the result:
 
 - `Result: failed` if there is any ongoing problem, or a check didn't run
 - `Result: passed` otherwise
