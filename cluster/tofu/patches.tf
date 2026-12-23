@@ -40,6 +40,7 @@ locals {
         file("${local.patches_dir}/controlplane/etcd.yaml"),
         file("${local.patches_dir}/controlplane/node-delete.yaml"),
         templatefile("${local.patches_dir}/controlplane/node.yaml.tftpl", local.longhorn_node_config[k]),
+        file("${local.patches_dir}/controlplane/talos-api-access.yaml"),
       ] : [],
       v.role == "worker" && length(v.longhorn_tags) > 0 ? [
         templatefile("${local.patches_dir}/worker/node-labels.yaml.tftpl", local.longhorn_node_config[k]),

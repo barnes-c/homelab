@@ -619,6 +619,159 @@ alerting:
                 version enforced: roll back by deleting the policy, not by restoring an invalid spec.
                 Context: barnes-c/homelab-issues#93.
       - orgId: 1
+        name: disks
+        folder: Alerts
+        interval: 1m
+        rules:
+          - uid: raid-degraded
+            title: RAID array degraded
+            condition: B
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: A
+                  instant: true
+                  expr: >-
+                    max by (node, device) (node_md_degraded)
+                    + max by (node, device) (node_md_disks{state="failed"})
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  refId: B
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator:
+                        type: gt
+                        params: [0]
+            noDataState: OK
+            execErrState: Error
+            for: 5m
+            labels:
+              severity: critical
+            annotations:
+              summary: An md RAID array is missing a member or has a failed one
+              description: >-
+                pi5-cp-01's md127 holds etcd, EPHEMERAL and Longhorn, and has no redundancy left. Check the members
+                with talosctl -n 192.168.1.11 get smart, and the kernel log for SATA errors.
+          - uid: longhorn-disk-errors
+            title: Longhorn disk reports errors
+            condition: B
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: A
+                  instant: true
+                  expr: >-
+                    max by (node, disk, attribute)
+                    (longhorn_disk_health_attribute_raw{attribute=~"MediaErrors|CriticalWarning"})
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  refId: B
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator:
+                        type: gt
+                        params: [0]
+            noDataState: OK
+            execErrState: Error
+            for: 15m
+            labels:
+              severity: critical
+            annotations:
+              summary: A Longhorn data disk reports media errors or a critical SMART warning
+              description: >-
+                Covers the CM5 NVMe drives and pi4-wk-01's SSD; pi5-cp-01's RAID members have their own alert.
+                Check the disk with talosctl get smart (the CM5s) and move its replicas away before replacing it.
+          - uid: raid-member-unhealthy
+            title: RAID member fails SMART
+            condition: B
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 3600
+                  to: 0
+                datasourceUid: loki
+                model:
+                  refId: A
+                  queryType: instant
+                  expr: >-
+                    sum by (disk)
+                    (count_over_time({namespace="monitoring", container="disk-smart"}
+                    | regexp `SMARTStatus\s+(?P<disk>\S+)\s+\d+\s+(?P<healthy>\S+)\s+sata`
+                    | healthy="false" [1h]))
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  refId: B
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator:
+                        type: gt
+                        params: [0]
+            noDataState: OK
+            execErrState: KeepLast
+            for: 0m
+            labels:
+              severity: critical
+            annotations:
+              summary: A pi5-cp-01 RAID SSD has crossed a SMART failure threshold
+              description: >-
+                Replace the disk while the other RAID member is healthy. All attributes:
+                talosctl -n 192.168.1.11 get smart -o yaml. Logged every 30 minutes by the disk-smart CronJob.
+      - orgId: 1
+        name: etcd
+        folder: Alerts
+        interval: 1m
+        rules:
+          # etcd adds 1 each minute it re-raises an alarm but only takes 1 off when it is disarmed, so the value
+          # stays above 0 until etcd restarts. Only growth means an active alarm.
+          - uid: etcd-alarm
+            title: etcd raised an alarm
+            condition: B
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 900
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: A
+                  instant: true
+                  expr: >-
+                    max by (alarm_type) (delta(etcd_debugging_server_alarms[15m]))
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  refId: B
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator:
+                        type: gt
+                        params: [0]
+            noDataState: OK
+            execErrState: Error
+            for: 0m
+            labels:
+              severity: critical
+            annotations:
+              summary: etcd raised a CORRUPT or NOSPACE alarm and refuses writes
+              description: >-
+                Check talosctl etcd alarm list and etcd status on the control planes. For CORRUPT, copy the odd member's
+                database before wiping it. Context: barnes-c/homelab-issues#134.
+      - orgId: 1
         name: loki
         folder: Alerts
         interval: 1m

@@ -1,0 +1,64 @@
+# Logs pi5-cp-01's SMART status to Loki. Longhorn's own SMART metrics can't see the disks behind md RAID.
+# Talos fills the Secret disk-smart with an os:reader client certificate and renews it.
+apiVersion: talos.dev/v1alpha1
+kind: ServiceAccount
+metadata:
+  name: disk-smart
+  namespace: monitoring
+spec:
+  roles:
+    - os:reader
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: disk-smart
+  namespace: monitoring
+spec:
+  schedule: "*/30 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 300
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: disk-smart
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsUser: 65532
+            runAsGroup: 65532
+            fsGroup: 65532
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: disk-smart
+              image: ghcr.io/siderolabs/talosctl:v1.15.0@sha256:b11cfd5c80686481e074072dfa07c4588336285be0de42dde7e67f047f857533
+              args: ["-n", "192.168.1.11", "get", "smart"]
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  cpu: 200m
+                  memory: 128Mi
+              volumeMounts:
+                - name: talosconfig
+                  mountPath: /var/run/secrets/talos.dev
+                  readOnly: true
+          volumes:
+            - name: talosconfig
+              secret:
+                secretName: disk-smart
+                defaultMode: 0440
