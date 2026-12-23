@@ -15,3 +15,8 @@ cluster/profiles/*.yaml
 !cluster/profiles/*.yaml.tmpl
 images/
 _out/
+
+# Agent skills are shared; the rest of .claude is local.
+!.claude/
+.claude/*
+!.claude/skills/

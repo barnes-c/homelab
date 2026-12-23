@@ -106,6 +106,15 @@ both secrets (Keychain items `homelab-tofu-gitlab-token`, `homelab-tofu-state-pa
   the source of truth: hand-built ones in `barnes-c/dashboard-as-code`, gnetId ones in
   `values.yaml`. UI edits to provisioned dashboards are lost on restart.
 
+## Skills
+
+Repeatable agent tasks live in `.claude/skills/<name>/SKILL.md`, where Claude Code finds them, also in
+cloud runs. Keep them self-contained: cloud runs have no LAN access and only reach the GitHub API of
+attached repos, over REST.
+
+- `renovate-review`: what the upgrades of the last week mean for this repo. Prints a report; with
+  `publish` it opens an issue in `barnes-c/homelab-issues`.
+
 ## Decision context
 
 Conclusion in the code, reasoning in the issue. Issues live in the **private**
