@@ -128,7 +128,7 @@ With `fix`, both also open PRs for findings they are sure about, on the workstat
   message; put them in the issue and link it.
 - Run `yamllint -c .github/.yamllint.yaml` on changed YAML before committing. Afterwards, wait for the
   PR checks and read the Argo CD diff preview.
-- Commits are signed, so commit and push outside the sandbox.
+- Commits are signed, so run `git commit` outside the sandbox. Pushing works inside it.
 
 ## Decision context
 
