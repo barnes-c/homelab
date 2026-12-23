@@ -16,7 +16,7 @@ cluster/profiles/*.yaml
 images/
 _out/
 
-# Agent skills are shared; the rest of .claude is local.
+# Only the symlink to .agents/skills is shared; the rest of .claude is local.
 !.claude/
 .claude/*
-!.claude/skills/
+!.claude/skills

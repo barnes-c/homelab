@@ -27,7 +27,7 @@ Arguments: `$ARGUMENTS`
 
 ## 1. Collect
 
-Run `.claude/skills/renovate-review/collect.sh <since>`. It prints one line per package with the
+Run `.agents/skills/renovate-review/collect.sh <since>`. It prints one line per package with the
 first old and last new version of the period, so several bumps of one package are one upgrade.
 
 Also read:
