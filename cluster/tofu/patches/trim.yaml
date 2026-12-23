@@ -1,0 +1,5 @@
+# etcd shares its disk with Longhorn, so a full trim in one go stalls etcd's fsyncs.
+apiVersion: v1alpha1
+kind: FilesystemTrimConfig
+chunkSize: 10GiB
+chunkDelay: 1s
