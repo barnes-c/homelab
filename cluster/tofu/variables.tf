@@ -157,7 +157,7 @@ variable "state_passphrase" {
 variable "talos_image_version" {
   description = "Talos release the Image Factory installers are built for"
   type        = string
-  default     = "v1.15.0-rc.0"
+  default     = "v1.15.0"
 }
 
 variable "talos_version" {
