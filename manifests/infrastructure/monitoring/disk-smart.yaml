@@ -1,4 +1,5 @@
-# Logs pi5-cp-01's SMART status to Loki. Longhorn's own SMART metrics can't see the disks behind md RAID.
+# Logs the SMART values of pi5-cp-01's RAID members to Loki, one JSON line per attribute. Longhorn's own SMART
+# metrics can't see the disks behind md RAID. Keyed by serial, because sda and sdb can swap on reboot.
 # Talos fills the Secret disk-smart with an os:reader client certificate and renews it.
 apiVersion: talos.dev/v1alpha1
 kind: ServiceAccount
@@ -39,8 +40,28 @@ spec:
               type: RuntimeDefault
           containers:
             - name: disk-smart
-              image: ghcr.io/siderolabs/talosctl:v1.15.0@sha256:b11cfd5c80686481e074072dfa07c4588336285be0de42dde7e67f047f857533
-              args: ["-n", "192.168.1.11", "get", "smart"]
+              image: docker.io/curlimages/curl:8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
+              command:
+                - sh
+                - -c
+                - |
+                  set -eo pipefail
+                  get() { /talosctl/talosctl -n 192.168.1.11 get "$1" -o yaml; }
+                  { get disks; get smart; } | awk '
+                    /^    id: /          { disk = $2 }
+                    /^    serial: /      { serial[disk] = $2 }
+                    /^    dev_type: /    { sata = $2 == "sata" }
+                    /^    healthy: /     { emit("healthy", $2 == "true") }
+                    /^    temperature: / { emit("temperature", $2) }
+                    $1 == "name:"        { name = $2 }
+                    $1 == "raw_value:"   { emit(name, $2) }
+                    END                  { exit !lines }
+                    function emit(attribute, value) {
+                      if (!sata) return
+                      lines++
+                      printf "{\"disk\":\"%s\",\"serial\":\"%s\",\"attribute\":\"%s\",\"value\":%s}\n",
+                        disk, serial[disk], attribute, value
+                    }'
               securityContext:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
@@ -57,7 +78,13 @@ spec:
                 - name: talosconfig
                   mountPath: /var/run/secrets/talos.dev
                   readOnly: true
+                - name: talosctl
+                  mountPath: /talosctl
+                  readOnly: true
           volumes:
+            - name: talosctl
+              image:
+                reference: ghcr.io/siderolabs/talosctl:v1.15.0@sha256:b11cfd5c80686481e074072dfa07c4588336285be0de42dde7e67f047f857533
             - name: talosconfig
               secret:
                 secretName: disk-smart

@@ -38,6 +38,17 @@
                 "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+default\\s*=\\s*\"(?<currentValue>[^\"]+)\""
             ],
             "extractVersionTemplate": "^v?(?<version>.+)$"
+        },
+        {
+            "description": "Image volumes, which the kubernetes manager doesn't read.",
+            "customType": "regex",
+            "managerFilePatterns": [
+                "/^manifests/.*\\.yaml$/"
+            ],
+            "matchStrings": [
+                "\\sreference:\\s*(?<depName>[^\\s:@]+):(?<currentValue>[^\\s@]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+            ],
+            "datasourceTemplate": "docker"
         }
     ],
     "packageRules": [

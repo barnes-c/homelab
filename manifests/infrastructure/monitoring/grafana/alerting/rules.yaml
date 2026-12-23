@@ -706,10 +706,9 @@ alerting:
                   refId: A
                   queryType: instant
                   expr: >-
-                    sum by (disk)
+                    sum by (disk, serial)
                     (count_over_time({namespace="monitoring", container="disk-smart"}
-                    | regexp `SMARTStatus\s+(?P<disk>\S+)\s+\d+\s+(?P<healthy>\S+)\s+sata`
-                    | healthy="false" [1h]))
+                    | json | attribute="healthy" | value="0" [1h]))
               - refId: B
                 datasourceUid: __expr__
                 model:
@@ -730,6 +729,45 @@ alerting:
               description: >-
                 Replace the disk while the other RAID member is healthy. All attributes:
                 talosctl -n 192.168.1.11 get smart -o yaml. Logged every 30 minutes by the disk-smart CronJob.
+          - uid: raid-member-errors
+            title: RAID member error count rising
+            condition: B
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 86400
+                  to: 0
+                datasourceUid: loki
+                model:
+                  refId: A
+                  queryType: instant
+                  expr: >-
+                    max_over_time({namespace="monitoring", container="disk-smart"} | json
+                    | attribute=~"Reallocated_Sector_Ct|Uncorrectable_Error_Cnt|CRC_Error_Count|POR_Recovery_Count"
+                    | unwrap value [24h]) by (serial, attribute)
+                    - min_over_time({namespace="monitoring", container="disk-smart"} | json
+                    | attribute=~"Reallocated_Sector_Ct|Uncorrectable_Error_Cnt|CRC_Error_Count|POR_Recovery_Count"
+                    | unwrap value [24h]) by (serial, attribute)
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  refId: B
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator:
+                        type: gt
+                        params: [0]
+            noDataState: OK
+            execErrState: KeepLast
+            for: 0m
+            labels:
+              severity: warning
+            annotations:
+              summary: An error counter of a pi5-cp-01 RAID SSD went up in the last 24 hours
+              description: >-
+                The attribute label says which: POR_Recovery_Count is a power loss without a clean shutdown,
+                CRC_Error_Count the SATA link, the other two the flash itself. Clears 24 hours after the last increase. Context: barnes-c/homelab-issues#134.
       - orgId: 1
         name: etcd
         folder: Alerts
