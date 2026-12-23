@@ -102,6 +102,16 @@
             "separateMultipleMinor": true
         },
         {
+            "description": "Headscale must be upgraded one minor at a time, with a database backup first: https://headscale.net/stable/setup/upgrade/. semver, because docker versioning reads -beta.1 as a variant and never offers the stable release.",
+            "matchDepNames": [
+                "ghcr.io/juanfont/headscale"
+            ],
+            "versioning": "semver",
+            "allowedVersions": "!/-debug$/",
+            "separateMultipleMinor": true,
+            "automerge": false
+        },
+        {
             "matchManagers": [
                 "argocd"
             ],
