@@ -1,4 +1,4 @@
-# Kernel and service logs from Talos (cluster/tofu/patches/{kmsg,service}-log.yaml). Not in the
+# Kernel log from Talos (cluster/tofu/patches/kmsg-log.yaml). Not in the
 # chart's Service because clusterIP is immutable there; the IP is in the static band.
 apiVersion: v1
 kind: Service
@@ -15,8 +15,4 @@ spec:
     - name: kmsg
       port: 6050
       targetPort: 6050
-      protocol: TCP
-    - name: talos-service
-      port: 6051
-      targetPort: 6051
       protocol: TCP

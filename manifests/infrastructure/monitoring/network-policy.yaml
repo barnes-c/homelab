@@ -128,7 +128,7 @@ spec:
             - port: "3000"
               protocol: TCP
 ---
-# Talos kernel and service logs (fluent-bit-kmsg.yaml).
+# Talos kernel log (fluent-bit-kmsg.yaml).
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -144,6 +144,4 @@ spec:
       toPorts:
         - ports:
             - port: "6050"
-              protocol: TCP
-            - port: "6051"
               protocol: TCP
