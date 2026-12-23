@@ -102,10 +102,11 @@ both secrets (Keychain items `homelab-tofu-gitlab-token`, `homelab-tofu-state-pa
   or read `~/.talos`. Certs can't be revoked, so keep the TTL short:
   `talosctl config new --roles os:reader --crt-ttl 720h ~/.config/homelab/agent.talosconfig`.
 - **Grafana** — `grafana` MCP server (`.mcp.json`), service account `agent` (Editor), token from
-  `GRAFANA_SERVICE_ACCOUNT_TOKEN` in the environment, never in this repo. `grafana-alerting` is a
-  second, read-only server, so agents can't change alert rules or silences. Dashboards in git are
+  `GRAFANA_SERVICE_ACCOUNT_TOKEN` in the environment, never in this repo. Dashboards in git are
   the source of truth: hand-built ones in `barnes-c/dashboard-as-code`, gnetId ones in
-  `values.yaml`. UI edits to provisioned dashboards are lost on restart.
+  `values.yaml`. UI edits to provisioned dashboards are lost on restart. Only read alert rules and
+  silences through it, never change them: the rules live in
+  `manifests/infrastructure/monitoring/grafana/alerting/`.
 
 ## Skills
 

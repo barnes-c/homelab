@@ -6,21 +6,7 @@
         "-t",
         "stdio",
         "--enabled-tools",
-        "search,datasource,prometheus,loki,dashboard,folder,navigation,annotations"
-      ],
-      "env": {
-        "GRAFANA_URL": "https://monitoring.barnes.biz",
-        "GRAFANA_SERVICE_ACCOUNT_TOKEN": "${GRAFANA_SERVICE_ACCOUNT_TOKEN}"
-      }
-    },
-    "grafana-alerting": {
-      "command": "mcp-grafana",
-      "args": [
-        "-t",
-        "stdio",
-        "--enabled-tools",
-        "alerting",
-        "--disable-write"
+        "search,datasource,prometheus,loki,dashboard,folder,navigation,annotations,alerting"
       ],
       "env": {
         "GRAFANA_URL": "https://monitoring.barnes.biz",
