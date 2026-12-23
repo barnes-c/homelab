@@ -53,11 +53,17 @@ extraVolumes:
     hostPath:
       path: /var/lib/fluent-bit-geoip
       type: DirectoryOrCreate
+  - name: state
+    hostPath:
+      path: /var/lib/fluent-bit
+      type: DirectoryOrCreate
 
 extraVolumeMounts:
   - name: geoip
     mountPath: /geoip
     readOnly: true
+  - name: state
+    mountPath: /state
 
 env:
   - name: NODE_NAME
@@ -65,7 +71,61 @@ env:
       fieldRef:
         fieldPath: spec.nodeName
 
+luaScripts:
+  talos.lua: |
+    local DAY = 86400
+
+    -- UTC epoch from "YYYY-MM-DD hh:mm:ss.frac" (days-from-civil).
+    local function epoch(s)
+      local y, mo, d, h, mi, sec = s:match("^(%d+)[-/](%d+)[-/](%d+)[T ](%d+):(%d+):([%d.]+)")
+      if not y then return nil end
+      y, mo = tonumber(y), tonumber(mo)
+      if mo <= 2 then y, mo = y - 1, mo + 12 end
+      local days = 365 * y + math.floor(y / 4) - math.floor(y / 100) + math.floor(y / 400)
+        + math.floor((153 * (mo - 3) + 2) / 5) + d - 719469
+      return days * DAY + h * 3600 + mi * 60 + tonumber(sec)
+    end
+
+    -- Each service has its own format: JSON (etcd, kubelet, containerd), zap console
+    -- (controller-runtime), Go log (apid, machined) or bare text (udevd). Moves JSON to `json` for
+    -- the parser filter and takes time and level from the line.
+    function parse(tag, ts, r)
+      local raw = r.raw:gsub("\27%[%d*m", "")
+      local out = { talos_service = r.file:match("([^/]+)%.log$") }
+      local time, level
+
+      if raw:match("^{.*}$") then
+        out.json = raw
+        time = raw:match('"ts":"([^"]+)"') or raw:match('"time":"([^"]+)"') or raw:match('"timestamp":"([^"]+)"')
+        local ms = raw:match('"ts":(%d+%.?%d*)')
+        time = time and epoch(time) or ms and tonumber(ms) / 1000
+        if not raw:find('"level":"', 1, true) then
+          level = ms and not raw:find('"v":', 1, true) and "error" or "info"
+        end
+      else
+        local text = raw
+        local t, rest = text:match("^(%d+/%d+/%d+ [%d:.]+) (.*)$")
+        if t then time, text = epoch(t), rest end
+        local z, l, zrest = text:match("^(%d+%-%d+%-%d+T[%d:.]+)Z (%u+) (.*)$")
+        if z then time, level, text = epoch(z), l:lower(), zrest end
+        local head, json = text:match("^(.-)%s*({\".*})$")
+        out.msg, out.json = head or text, json
+        out.level = level or "info"
+        level = nil
+      end
+
+      if level then out.level = level end
+      -- Lines from before the clock was set say 1970, which Loki rejects.
+      if time and time > ts - 6 * DAY and time < ts + 60 then ts = time end
+      return 1, ts, out
+    end
+
 config:
+  customParsers: |
+    [PARSER]
+        Name    talos_json
+        Format  json
+
   inputs: |
     [INPUT]
         Name              tail
@@ -75,6 +135,20 @@ config:
         # a CRD anyway.
         Exclude_Path      /var/log/containers/scan-*_trivy-system_*.log
         multiline.parser  docker, cri
+        Mem_Buf_Limit     5MB
+        Skip_Long_Lines   On
+        Refresh_Interval  10
+
+    # Talos service logs (etcd, kubelet, ...). The kernel log comes from the kmsg input; auditd is
+    # only SELinux noise.
+    [INPUT]
+        Name              tail
+        Tag               talosfile
+        Path              /var/log/*.log
+        Exclude_Path      /var/log/kernel.log,/var/log/auditd.log
+        Key               raw
+        Path_Key          file
+        DB                /state/talos.db
         Mem_Buf_Limit     5MB
         Skip_Long_Lines   On
         Refresh_Interval  10
@@ -196,6 +270,27 @@ config:
         Record      geo_city         client_ip %{city.names.en}
 
     [FILTER]
+        Name    lua
+        Match   talosfile
+        script  /fluent-bit/scripts/talos.lua
+        call    parse
+
+    [FILTER]
+        Name          parser
+        Match         talosfile
+        Key_Name      json
+        Parser        talos_json
+        Reserve_Data  On
+
+    [FILTER]
+        Name         modify
+        Match        talosfile
+        Hard_rename  talos_service service
+        # syslogd
+        Rename       content msg
+        Set          node ${NODE_NAME}
+
+    [FILTER]
         Name    record_modifier
         Match   kmsg
         Record  node ${NODE_NAME}
@@ -231,6 +326,14 @@ config:
         Labels               job=fluent-bit
         Label_Map_Path       /fluent-bit/etc/conf/loki-labels.json
         Remove_Keys          kubernetes,stream,_p,time
+
+    [OUTPUT]
+        Name        loki
+        Match       talosfile
+        Host        loki.monitoring.svc.cluster.local
+        Port        3100
+        Labels      job=talos-service
+        Label_Keys  $node,$service
 
     [OUTPUT]
         Name        loki
