@@ -12,6 +12,20 @@
         "GRAFANA_URL": "https://monitoring.barnes.biz",
         "GRAFANA_SERVICE_ACCOUNT_TOKEN": "${GRAFANA_SERVICE_ACCOUNT_TOKEN}"
       }
+    },
+    "grafana-alerting": {
+      "command": "mcp-grafana",
+      "args": [
+        "-t",
+        "stdio",
+        "--enabled-tools",
+        "alerting",
+        "--disable-write"
+      ],
+      "env": {
+        "GRAFANA_URL": "https://monitoring.barnes.biz",
+        "GRAFANA_SERVICE_ACCOUNT_TOKEN": "${GRAFANA_SERVICE_ACCOUNT_TOKEN}"
+      }
     }
   }
 }
