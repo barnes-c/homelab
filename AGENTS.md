@@ -106,6 +106,30 @@ both secrets (Keychain items `homelab-tofu-gitlab-token`, `homelab-tofu-state-pa
   the source of truth: hand-built ones in `barnes-c/dashboard-as-code`, gnetId ones in
   `values.yaml`. UI edits to provisioned dashboards are lost on restart.
 
+## Skills
+
+Repeatable agent tasks live in `.agents/skills/<name>/SKILL.md`. Claude Code only reads `.claude/skills`,
+which is a symlink to it. Cloud runs have no LAN access and only reach the GitHub API of attached repos,
+over REST.
+
+- `renovate-review`: what the upgrades of the last week mean for this repo. Prints a report; with
+  `publish` it opens an issue in `barnes-c/homelab-issues`. Works in cloud runs.
+- `cluster-review`: problems in the cluster in the last 24 hours. Files or updates one issue per
+  problem; `dry-run` only prints them. Needs the LAN.
+
+With `fix`, both also open PRs for findings they are sure about, on the workstation only.
+
+## Agent pull requests
+
+- **Never merge a PR or turn on auto-merge**: a merge to `master` deploys through Argo CD.
+- One app per PR, on its own branch and worktree from the current `master`. Check the open PRs first,
+  so the same fix isn't proposed twice.
+- This repo is public. Leave security impact, log lines and cluster state out of the PR and commit
+  message; put them in the issue and link it.
+- Run `yamllint -c .github/.yamllint.yaml` on changed YAML before committing. Afterwards, wait for the
+  PR checks and read the Argo CD diff preview.
+- Commits are signed, so run `git commit` outside the sandbox. Pushing works inside it.
+
 ## Decision context
 
 Conclusion in the code, reasoning in the issue. Issues live in the **private**
