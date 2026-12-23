@@ -81,7 +81,7 @@ variable "nodes" {
     "pi5-cp-01" = {
       ip                 = "192.168.1.11"
       role               = "controlplane"
-      install_image      = "ghcr.io/barnes-c/talos/installer:v1.15.0-rc.0-pwmfan"
+      install_image      = "ghcr.io/barnes-c/talos/installer:v1.15.0-pwmfan"
       data_disk          = "disk.dev_path == '/dev/md127'"
       ephemeral_max_size = "300GiB"
       longhorn_min_size  = "500GiB"

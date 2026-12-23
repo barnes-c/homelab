@@ -8,25 +8,25 @@ SHELL          := /bin/bash
 
 # Local build inputs for the Pi 5. TALOS_SRC must be checked out at TALOS_BRANCH.
 TALOS_SRC      ?= $(HOME)/Code/siderolabs/talos
-TALOS_BRANCH   ?= v1.15.0-rc.0
+TALOS_BRANCH   ?= v1.15.0
 # Public packages: Talos pulls the installer anonymously. Pushing needs `docker login`,
 # `podman login` and `crane auth login` against ghcr.io.
 REGISTRY       ?= ghcr.io/barnes-c
-# The overlay version is tied to the Talos release: v0.3.0's DTBs carry an RP1 PCIe topology
-# patch that needs the 7.x kernel and kills end0 on 6.18. Use what
+# The overlay version is tied to the Talos release: since v0.3.0 the DTBs carry an RP1 PCIe
+# topology patch that needs the 7.x kernel and kills end0 on 6.18. Use what
 # factory.talos.dev/version/$(TALOS_BRANCH)/overlays/official resolves for rpi_5.
-OVERLAY_IMAGE  ?= ghcr.io/siderolabs/sbc-raspberrypi:v0.3.0@sha256:6f4e52953e8f7742672f39075610810f5767bfc15347930205a0a7f62175b58e
+OVERLAY_IMAGE  ?= ghcr.io/siderolabs/sbc-raspberrypi:v0.3.1@sha256:4960febe5556ab48a9d92c13834774956cc8afe4cd69483c004ad0c60f07f415
 
 # System extensions. The worker schematics name these and let Image Factory resolve the
 # version; a local imager build has to pin them by digest, because extension tags are
 # re-pushed for newer Talos releases and a newer build fails to load on this one. These
 # match what factory.talos.dev/version/$(TALOS_BRANCH)/extensions/official resolves.
 ISCSI_TOOLS_IMAGE      ?= ghcr.io/siderolabs/iscsi-tools:v0.2.0@sha256:5c887effab3457700938b66b4de1ebd89f1c5025f20fd3a07b095d2994eec0fa
-UTIL_LINUX_TOOLS_IMAGE ?= ghcr.io/siderolabs/util-linux-tools:2.42.4@sha256:f7fac0baf758b7f1c19c779c95ac47e9a0c89b69e93b1849cfccdb7fb01e54ba
+UTIL_LINUX_TOOLS_IMAGE ?= ghcr.io/siderolabs/util-linux-tools:2.42.4@sha256:7ff6ddefecba73469302d1d0d4e5a5e8b727f81e68c4810334cd2872bf3d8540
 
 # Kernel with the RP1 PWM driver, without which the Pi 5 fan never spins. Built from
-# ~/Code/siderolabs/pkgs branch feat/pwm-rp1-fan-v1.15.0-rc.0, see barnes-c/homelab-issues#8.
-PKG_KERNEL     ?= $(REGISTRY)/talos/kernel:v1.15.0-pwmrp1v12
+# ~/Code/siderolabs/pkgs branch feat/pwm-rp1-fan-v1.15.0, see barnes-c/homelab-issues#8.
+PKG_KERNEL     ?= $(REGISTRY)/talos/kernel:v1.15.0-11-g5d965ca-pwmrp1v12
 KERNEL_SUFFIX  ?= -pwmfan
 DOCKER         := /opt/homebrew/bin/docker
 
