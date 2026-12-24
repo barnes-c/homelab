@@ -15,7 +15,8 @@ config:
         filter: |
           evt.Parsed.program == 'cilium-gateway' &&
           UnmarshalJSON(evt.Parsed.message, evt.Unmarshaled, 'envoy') in ['', nil] &&
-          evt.Unmarshaled.envoy.client_ip != nil
+          evt.Unmarshaled.envoy.client_ip != nil &&
+          evt.Unmarshaled.envoy.response_flags != 'UAEX'
         onsuccess: next_stage
         statics:
           - meta: log_type
