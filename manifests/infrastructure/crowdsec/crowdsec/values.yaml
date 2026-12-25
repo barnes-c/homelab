@@ -43,6 +43,19 @@ config:
             expression: evt.Unmarshaled.envoy.user_agent ?? ''
           - meta: http_user_agent
             expression: evt.Parsed.http_user_agent
+    s02-enrich:
+      immich-thumbnails.yaml: |
+        name: barnes-c/immich-thumbnails
+        description: Ignore 404s for thumbnails Immich has not generated yet
+        filter: |
+          evt.Meta.service == 'http' &&
+          evt.Meta.target_fqdn == 'img.barnes.biz' &&
+          evt.Meta.http_verb == 'GET' &&
+          evt.Meta.http_status == '404'
+        whitelist:
+          reason: Immich thumbnail not generated yet
+          expression:
+            - evt.Meta.http_path matches '^/api/assets/[0-9a-f-]{36}/thumbnail([?].*)?$'
   # JSON logs. The auto_registration block is the chart's default for this key, which setting the
   # key would otherwise drop.
   config.yaml.local: |
