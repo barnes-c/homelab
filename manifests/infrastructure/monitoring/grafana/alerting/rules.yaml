@@ -811,3 +811,47 @@ alerting:
               description: >-
                 While this fires, the Authentik login and Cilium policy alerts can't see new events.
                 Check loki-0 in monitoring, fluent-bit, and policy drops into monitoring/loki.
+      - orgId: 1
+        name: crowdsec
+        folder: Alerts
+        interval: 5m
+        rules:
+          - uid: crowdsec-banned-immich-user
+            title: CrowdSec banned an Immich user
+            condition: B
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 3600
+                  to: 0
+                datasourceUid: loki
+                model:
+                  refId: A
+                  queryType: instant
+                  expr: >-
+                    sum by (client_ip) (count_over_time({namespace="crowdsec", container="crowdsec-lapi"}
+                    |= "ban on Ip" | regexp `by ip (?P<client_ip>\S+) ` [15m]))
+                    and on (client_ip)
+                    sum by (client_ip) (count_over_time({namespace="kube-system", container="cilium-envoy"}
+                    |= "gateway/public" |= "img.barnes.biz" |= "/api/assets"
+                    | json client_ip="client_ip", code="response_code" | code=~"200|201" [1h]))
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  refId: B
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator:
+                        type: gt
+                        params: [0]
+            noDataState: OK
+            execErrState: KeepLast
+            for: 0m
+            labels:
+              severity: warning
+            annotations:
+              summary: "{{`CrowdSec banned {{ $labels.client_ip }}, which was using Immich`}}"
+              description: >-
+                Probably a false positive. To lift the ban, run cscli decisions delete --ip with that
+                address in the crowdsec-lapi pod. Context: barnes-c/homelab-issues#155.
