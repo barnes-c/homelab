@@ -44,59 +44,25 @@ config:
           - meta: http_user_agent
             expression: evt.Parsed.http_user_agent
     s02-enrich:
-      immich-thumbnails.yaml: |
-        name: barnes-c/immich-thumbnails
-        description: Ignore 404s for thumbnails Immich has not generated yet
+      # Without a valid login or share link Immich answers 401 on these routes, so any other error
+      # comes from a real user. Unknown routes answer 404 to anyone, so list each route exactly.
+      immich-logged-in.yaml: |
+        name: barnes-c/immich-logged-in
+        description: Ignore errors Immich returns to logged-in users
         filter: |
           evt.Meta.service == 'http' &&
           evt.Meta.target_fqdn == 'img.barnes.biz' &&
           evt.Meta.http_verb == 'GET' &&
-          evt.Meta.http_status == '404'
+          evt.Meta.http_status in ['400', '403', '404']
         whitelist:
-          reason: Immich thumbnail not generated yet
+          reason: logged-in Immich user
           expression:
-            - evt.Meta.http_path matches '^/api/assets/[0-9a-f-]{36}/thumbnail([?].*)?$'
-      authentik-api.yaml: |
-        name: barnes-c/authentik-api
-        description: Ignore 403s the authentik admin UI gets for users without admin rights
-        filter: |
-          evt.Meta.service == 'http' &&
-          evt.Meta.target_fqdn == 'auth.barnes.biz' &&
-          evt.Meta.http_verb == 'GET' &&
-          evt.Meta.http_status == '403'
-        whitelist:
-          reason: authentik API permission check
-          expression:
-            - evt.Meta.http_path startsWith '/api/v3/'
-  # Replaces the whole default file, so the two default profiles follow the first one unchanged.
-  # The first one starts at 5m and lasts 4 times longer per earlier ban, up to 4h.
-  profiles.yaml: |
-    name: low_confidence_http
-    filters:
-      - >-
-        Alert.Remediation == true && Alert.GetScope() == "Ip" &&
-        Alert.GetScenario() in ["crowdsecurity/http-probing", "crowdsecurity/http-crawl-non_statics"]
-    decisions:
-      - type: ban
-        duration: 4h
-    duration_expr: "Sprintf('%dm', min(240, 5 * int(4 ** min(3, GetDecisionsCount(Alert.GetValue())))))"
-    on_success: break
-    ---
-    name: default_ip_remediation
-    filters:
-      - Alert.Remediation == true && Alert.GetScope() == "Ip"
-    decisions:
-      - type: ban
-        duration: 4h
-    on_success: break
-    ---
-    name: default_range_remediation
-    filters:
-      - Alert.Remediation == true && Alert.GetScope() == "Range"
-    decisions:
-      - type: ban
-        duration: 4h
-    on_success: break
+            - evt.Meta.http_path matches '^/api/(assets|people)/[0-9a-f-]{36}/thumbnail([?].*)?$'
+            - evt.Meta.http_path matches '^/api/assets/[0-9a-f-]{36}/(original|metadata|video/playback)([?].*)?$'
+            - evt.Meta.http_path matches '^/api/users/[0-9a-f-]{36}/profile-image([?].*)?$'
+            - >-
+              evt.Meta.http_path matches
+              '^/api/(assets|people|albums|users|memories|stacks|tags)/[0-9a-f-]{36}([?].*)?$'
   # JSON logs. The auto_registration block is the chart's default for this key, which setting the
   # key would otherwise drop.
   config.yaml.local: |
