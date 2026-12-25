@@ -44,18 +44,25 @@ config:
           - meta: http_user_agent
             expression: evt.Parsed.http_user_agent
     s02-enrich:
-      immich-thumbnails.yaml: |
-        name: barnes-c/immich-thumbnails
-        description: Ignore 404s for thumbnails Immich has not generated yet
+      # Without a valid login or share link Immich answers 401 on these routes, so any other error
+      # comes from a real user. Unknown routes answer 404 to anyone, so list each route exactly.
+      immich-logged-in.yaml: |
+        name: barnes-c/immich-logged-in
+        description: Ignore errors Immich returns to logged-in users
         filter: |
           evt.Meta.service == 'http' &&
           evt.Meta.target_fqdn == 'img.barnes.biz' &&
           evt.Meta.http_verb == 'GET' &&
-          evt.Meta.http_status == '404'
+          evt.Meta.http_status in ['400', '403', '404']
         whitelist:
-          reason: Immich thumbnail not generated yet
+          reason: logged-in Immich user
           expression:
-            - evt.Meta.http_path matches '^/api/assets/[0-9a-f-]{36}/thumbnail([?].*)?$'
+            - evt.Meta.http_path matches '^/api/(assets|people)/[0-9a-f-]{36}/thumbnail([?].*)?$'
+            - evt.Meta.http_path matches '^/api/assets/[0-9a-f-]{36}/(original|metadata|video/playback)([?].*)?$'
+            - evt.Meta.http_path matches '^/api/users/[0-9a-f-]{36}/profile-image([?].*)?$'
+            - >-
+              evt.Meta.http_path matches
+              '^/api/(assets|people|albums|users|memories|stacks|tags)/[0-9a-f-]{36}([?].*)?$'
   # JSON logs. The auto_registration block is the chart's default for this key, which setting the
   # key would otherwise drop.
   config.yaml.local: |
@@ -131,6 +138,7 @@ appsec:
       listen_addr: 0.0.0.0:7422
       path: /
       appsec_config: crowdsecurity/appsec-default
+      routines: 4
       labels:
         type: appsec
   # Virtual patches for known CVEs only; the full OWASP CRS blocks normal Immich API traffic.
