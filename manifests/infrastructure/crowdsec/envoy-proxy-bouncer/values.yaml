@@ -34,5 +34,6 @@ config:
     apiKeySecretRef:
       name: crowdsec-secrets
       key: bouncer-api-key
-    # LAPI bans still apply when AppSec is down.
+    # LAPI bans still apply when AppSec is down or slow. Envoy denies the request after 200ms.
+    httpTimeout: 100ms
     failOpen: true
