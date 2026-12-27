@@ -93,7 +93,7 @@ controllers:
           repository: ghcr.io/flaresolverr/flaresolverr
           tag: v3.5.2@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767
         env:
-          LOG_LEVEL: info
+          LOG_LEVEL: debug
         # undetected-chromedriver patches /app/chromedriver in place on first start. Replaces the
         # default securityContext rather than merging, so the rest is repeated.
         securityContext:
