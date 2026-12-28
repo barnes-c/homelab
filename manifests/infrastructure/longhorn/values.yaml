@@ -1,5 +1,5 @@
 defaultSettings:
-  # Matches the UserVolumeConfig named "longhorn" in cluster/tofu; Talos mounts
+  # Matches the UserVolumeConfig named "longhorn" in cluster/; Talos mounts
   # user volumes at /var/mnt/<name>.
   defaultDataPath: /var/mnt/longhorn
   defaultReplicaCount: "2"
@@ -31,7 +31,7 @@ defaultSettings:
   # Without this Longhorn creates one at defaultDataPath on EVERY node, and on a
   # worker whose only storage is an SD card it would silently create that
   # directory and start writing replicas to it. Both are set per node in
-  # cluster/tofu/variables.tf (node_labels, node_annotations).
+  # cluster/variables.tf (node_labels, node_annotations).
   createDefaultDiskLabeledNodes: "true"
 # Retiring an app (finalizer cascade) deletes its PVCs; Retain keeps the volume and its data.
 persistence:

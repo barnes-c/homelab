@@ -95,7 +95,7 @@ source. Mark anything you couldn't confirm as *unverified* and say what would co
 report on an issue, read its comments (`issues/<n>/comments`): the body is often out of date. Drop
 findings an open issue already covers, unless there is news for that issue.
 
-A merged PR in `cluster/tofu/` is only live after a manual `tofu apply`. Cloud runs can't see the
+A merged PR in `cluster/` is only live after a manual `tofu apply`. Cloud runs can't see the
 cluster, so list these as "check that it was applied".
 
 ## 4. Report

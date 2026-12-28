@@ -4,7 +4,7 @@ Talos Linux cluster on Raspberry Pi hardware. Provisioning steps: `README.md`.
 
 ## Ownership
 
-OpenTofu (`cluster/tofu/`) owns the cluster, Cilium and `apps-root`. It installs ArgoCD once;
+OpenTofu (`cluster/`) owns the cluster, Cilium and `apps-root`. It installs ArgoCD once;
 after that `apps/infrastructure/argocd.yaml` manages it (`helm_release.argocd` ignores value and
 version changes). ArgoCD owns everything else. Nothing is owned by both.
 
@@ -14,7 +14,7 @@ version changes). ArgoCD owns everything else. Nothing is owned by both.
 
 ## Talos images
 
-Every node uses Image Factory: `cluster/tofu/schematics/*.yaml`, picked per node by name in
+Every node uses Image Factory: `cluster/schematics/*.yaml`, picked per node by name in
 `var.nodes`. `tf output disk_images` gives SD image URLs. A schematic change only changes
 `machine.install.image`; the node picks it up at its next `talosctl upgrade`.
 
@@ -36,7 +36,7 @@ the same way.
 `backend "http"` holds only the GitLab lock settings: the address and credentials come from
 the environment, so the public repo carries neither. A `tofu()` wrapper in the dotfiles
 (`~/Code/dotfiles/aliases`) sets them from the macOS Keychain, only when run inside
-`cluster/tofu`; `tf` stays an alias for `tofu`. The password manager is the source of truth for
+`cluster`; `tf` stays an alias for `tofu`. The password manager is the source of truth for
 both secrets (Keychain items `homelab-tofu-gitlab-token`, `homelab-tofu-state-passphrase`).
 
 - **Lose the passphrase and the state is unreadable**, and with it the cluster CAs.

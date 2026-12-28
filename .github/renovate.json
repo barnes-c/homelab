@@ -32,7 +32,7 @@
         {
             "customType": "regex",
             "managerFilePatterns": [
-                "/^cluster/tofu/[^/]+\\.tf$/"
+                "/^cluster/[^/]+\\.tf$/"
             ],
             "matchStrings": [
                 "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+default\\s*=\\s*\"(?<currentValue>[^\"]+)\""
@@ -122,7 +122,7 @@
         {
             "description": "Tofu-managed (Cilium, Talos provider): only applied by a manual tofu apply, so an automerged bump would land silently with the next unrelated apply.",
             "matchFileNames": [
-                "cluster/tofu/**"
+                "cluster/**"
             ],
             "automerge": false
         }
