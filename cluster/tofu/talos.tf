@@ -26,20 +26,18 @@ ephemeral "talos_machine_configuration" "node" {
   kubernetes_version = var.kubernetes_version
 }
 
-# OS upgrades stay on talosctl (ignore_changes = [image]). Two things block managing them here:
-# - The Pi 5 installer tag (-pwmfan) never equals the version the node reports, so every apply
-#   would reinstall and reboot it. Gone once the fan kernel is upstream (barnes-c/homelab-issues#8).
-# - for_each upgrades all nodes in parallel; three control planes rebooting at once lose etcd
-#   quorum. Needs -parallelism=1 or per-node resources chained with depends_on.
+# OS upgrades stay on talosctl (ignore_changes = [image]): for_each upgrades all nodes in parallel,
+# and three control planes rebooting at once lose etcd quorum. Managing them here needs
+# -parallelism=1 or per-node resources chained with depends_on.
 # `image` is set only so Create doesn't attempt an upgrade when it's omitted; it must match the
-# running version, hence the trimsuffix. See barnes-c/homelab-issues#81.
+# running version. See barnes-c/homelab-issues#81.
 resource "talos_machine" "node" {
   for_each = var.nodes
 
   client_configuration     = talos_machine_secrets.cluster.client_configuration
   machine_configuration_wo = ephemeral.talos_machine_configuration.node[each.key].machine_configuration
   node                     = each.value.ip
-  image                    = trimsuffix(local.install_images[each.key], "-pwmfan")
+  image                    = local.install_images[each.key]
   drain_on_upgrade         = false
 
   ignore_kubernetes_upgrade_drift = true

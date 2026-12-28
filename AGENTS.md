@@ -14,34 +14,15 @@ version changes). ArgoCD owns everything else. Nothing is owned by both.
 
 ## Talos images
 
-Both build paths must carry the same extensions (`iscsi-tools` for Longhorn, `util-linux-tools`);
-Talos cannot add extensions after provisioning.
+Every node uses Image Factory: `cluster/tofu/schematics/*.yaml`, picked per node by name in
+`var.nodes`. `tf output disk_images` gives SD image URLs. A schematic change only changes
+`machine.install.image`; the node picks it up at its next `talosctl upgrade`.
 
-- **All nodes** — Image Factory. `cluster/tofu/schematics/*.yaml`, picked per node by name in
-  `var.nodes`. `tf output disk_images` gives SD image URLs. A schematic change only changes
-  `machine.install.image`; the node picks it up at its next `talosctl upgrade`.
-- **Pi 5 fallback** — local imager build (`cluster/Makefile`: `gmake pi5-image pi5-installer`) with a
-  custom kernel for the RP1 PWM fan driver, kept until the software-PWM fan in `schematics/pi5.yaml`
-  has proven itself (barnes-c/homelab-issues#8). Built from
-  `~/Code/siderolabs/talos` and the kernel from `~/Code/siderolabs/pkgs` (branch
-  `feat/pwm-rp1-fan-*`). Profiles pin extension images by tag.
-
-`images/talos-pi5.raw.xz` is for the initial SD flash only; `ghcr.io/barnes-c/talos/installer:<tag>`
-is for `machine.install.image` and every upgrade.
-
-Gotchas:
-
-- Pi 5 images (installer, installer-base, imager, kernel) live on `ghcr.io/barnes-c/talos/`.
-  Nodes pull anonymously, so flip each new package to public in package settings.
-- `profiles/*.yaml` are generated from `.tmpl` via `envsubst`. Edit the template.
-- Build the SD image *before* resetting a node: `--wipe-mode system-disk` erases the bootloader.
-- `check-clean` refuses a dirty `TALOS_SRC` (untracked files are fine).
-- Imager build needs real docker + buildx (`/opt/homebrew/bin/docker`); run/push use podman and
-  crane. ghcr login needs a classic PAT with `write:packages`, always passed via
-  `--password-stdin` — otherwise crane writes an empty password and pushes fail with `DENIED`.
-- `INSTALLER_ARCH=targetarch` is required (`all` pulls the amd64 kernel).
-- Kernel build needs ≥ 45 GB free in the podman VM (`podman machine ssh -- df -h /`); it fails
-  only at the final copy after ~40 min. Prune BuildKit cache via `buildx_buildkit_local0 buildctl`.
+- Every schematic must carry `iscsi-tools` (Longhorn) and `util-linux-tools`; Talos cannot add
+  extensions after provisioning.
+- The stock kernel has no RP1 PWM driver, so the Pi 5 fan runs on software PWM
+  (barnes-c/homelab-issues#8).
+- Download the SD image *before* resetting a node: `--wipe-mode system-disk` erases the bootloader.
 - Upgrade the Pi 5 with `talosctl upgrade --reboot-mode powercycle`; kexec hangs it
   (barnes-c/homelab-issues#47).
 
@@ -90,7 +71,6 @@ both secrets (Keychain items `homelab-tofu-gitlab-token`, `homelab-tofu-state-pa
 - **Secrets** are sealed by `scripts/create-secrets.sh`; SealedSecrets are namespace-scoped, so a
   value used in two namespaces is sealed twice.
 - **DNS is Porkbun** (ACME DNS-01 webhook + ddns CronJob), not Cloudflare.
-- **`gmake`, not `make`** — the Makefile needs GNU Make 4+.
 
 ## Agent access (read-only, LAN-only)
 

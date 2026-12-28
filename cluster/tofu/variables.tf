@@ -53,10 +53,7 @@ variable "nodes" {
     ip           = string
     role         = string # "controlplane" | "worker"
     install_disk = optional(string, "/dev/mmcblk0")
-
-    # Exactly one: a schematic in schematics/ (Image Factory), or a full installer image.
-    schematic     = optional(string)
-    install_image = optional(string)
+    schematic    = string # file in schematics/, without the extension
 
     # CEL over Talos DiskSpec for the disk holding EPHEMERAL (etcd, CRI, logs) and Longhorn.
     # Null keeps EPHEMERAL on the install disk. Device names and transport aren't stable
@@ -65,9 +62,6 @@ variable "nodes" {
     ephemeral_max_size = optional(string)
     longhorn_min_size  = optional(string)
     longhorn_tags      = optional(list(string), [])
-
-    # Keys are /sys paths with dots for slashes.
-    sysfs = optional(map(string), {})
 
     # Pi 5 / CM5 (RP1 MAC) only: turns off TX offloads on end0 and sets a BQL floor. See
     # barnes-c/homelab-issues#20 and barnes-c/homelab-issues#91.
@@ -131,11 +125,6 @@ variable "nodes" {
   validation {
     condition     = length([for n in var.nodes : n if n.role == "controlplane"]) > 0
     error_message = "At least one node must have role = \"controlplane\"."
-  }
-
-  validation {
-    condition     = alltrue([for n in var.nodes : (n.schematic == null) != (n.install_image == null)])
-    error_message = "Each node needs exactly one of schematic or install_image."
   }
 }
 

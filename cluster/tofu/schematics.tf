@@ -1,9 +1,9 @@
 locals {
   install_images = {
-    for k, v in var.nodes : k => v.schematic != null ? data.talos_image_factory_urls.schematic[v.schematic].urls.installer : v.install_image
+    for k, v in var.nodes : k => data.talos_image_factory_urls.schematic[v.schematic].urls.installer
   }
   schematics = {
-    for s in toset([for v in var.nodes : v.schematic if v.schematic != null]) : s => file("${path.module}/schematics/${s}.yaml")
+    for s in toset([for v in var.nodes : v.schematic]) : s => file("${path.module}/schematics/${s}.yaml")
   }
 }
 
