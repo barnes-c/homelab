@@ -26,13 +26,15 @@ spec:
               name: envoy-proxy-bouncer
               namespace: crowdsec
               port: 8080
-        # Envoy appends to a client-sent X-Forwarded-For and remark42 reads its first entry, so
+        # remark42 trusts X-Real-IP first, and Envoy appends to a client-sent X-Forwarded-For, so
         # without this any client picks the IP remark42 records. See barnes-c/homelab-issues#30.
         - type: RequestHeaderModifier
           requestHeaderModifier:
             set:
               - name: X-Forwarded-For
                 value: "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
+            remove:
+              - X-Real-IP
         - type: ResponseHeaderModifier
           responseHeaderModifier:
             set:

@@ -34,12 +34,17 @@ spec:
               name: envoy-proxy-bouncer
               namespace: crowdsec
               port: 8080
-        # As in remark42-route.yaml: Envoy appends to a client-sent X-Forwarded-For.
+        # As in remark42-route.yaml; GoatCounter prefers each of the removed headers.
         - type: RequestHeaderModifier
           requestHeaderModifier:
             set:
               - name: X-Forwarded-For
                 value: "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
+            remove:
+              - CF-Connecting-IP
+              - Fly-Client-IP
+              - X-Azure-SocketIP
+              - X-Real-IP
         - type: ResponseHeaderModifier
           responseHeaderModifier:
             set:

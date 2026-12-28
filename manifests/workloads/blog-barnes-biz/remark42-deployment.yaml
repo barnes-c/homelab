@@ -56,6 +56,9 @@ spec:
                   key: SECRET
             - name: AUTH_ANON
               value: "true"
+            # The default holds comments with links for an admin, and there is none.
+            - name: PREMODERATION
+              value: none
           resources:
             requests:
               cpu: 10m
