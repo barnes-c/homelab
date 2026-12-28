@@ -44,6 +44,24 @@ Also read:
 Skip `ghcr.io/renovatebot/renovate` (only validates config in CI), `ghcr.io/barnes-c/*` (own images)
 and digest-only updates, unless they are open and failing checks.
 
+### Moved packages
+
+Renovate only looks at the configured location, so a chart or image that moved just goes quiet:
+k8s-gateway moved to Codeberg and went unnoticed for months. Check every chart and image on the
+Dependency Dashboard, also the ones without an upgrade:
+
+- **Quiet:** compare the newest version at the configured location with the newest upstream release. If
+  upstream is ahead, or nothing was released for three months, look closer.
+- **Install command:** the chart or image address in the project's current README is the one used here.
+- **Source repo:** `https://github.com/<owner>/<repo>` doesn't redirect to another owner and isn't archived.
+- **Notices:** `deprecated: true` in `Chart.yaml`, or a successor named in the chart's README.
+- **Artifact Hub:** the same chart with a newer version in another repo. Most of those are copies; only
+  the project's own README or site proves a move.
+
+Report a move under *Action needed* with both versions, and render the new chart with the current values:
+it may ignore the old keys silently. A source repo with a new owner is only worth a note while the
+packages are still published at the old address.
+
 ## 2. Find the real change
 
 - **Charts hide the app version.** Compare `appVersion` in `Chart.yaml` at both chart tags, and the
