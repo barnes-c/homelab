@@ -66,3 +66,4 @@ csi:
   provisionerReplicaCount: 2
   resizerReplicaCount: 1
   snapshotterReplicaCount: 1
+  allowControllerSecretAccess: false
