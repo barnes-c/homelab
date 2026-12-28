@@ -1,5 +1,9 @@
 fullnameOverride: grafana
 
+automountServiceAccountToken: false
+rbac:
+  create: false
+
 env:
   GF_PROVISIONING_ENABLE_ENV_EXPANSION: "true"
 
