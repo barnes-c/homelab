@@ -59,13 +59,6 @@ longhornUI:
 longhornDriver:
   log:
     format: json
-  resources:
-    requests:
-      cpu: 25m
-      memory: 64Mi
-    limits:
-      cpu: 200m
-      memory: 128Mi
 csi:
   # Longhorn gives these two a PDB with minAvailable: 1, so a single replica blocks every
   # drain of its node. Two keep one eviction allowed. See barnes-c/homelab-issues#47.
