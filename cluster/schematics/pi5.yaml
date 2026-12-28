@@ -20,13 +20,16 @@ overlay:
       dtparam=fan_gpio=45
       dtparam=fan_temp0=10000
       dtparam=fan_temp0_speed=175
-      dtparam=fan_temp1=50000
+      dtparam=fan_temp1=60000
       dtparam=fan_temp1_speed=130
-      dtparam=fan_temp2=60000
+      dtparam=fan_temp2=67500
       dtparam=fan_temp2_speed=80
-      dtparam=fan_temp3=67500
+      dtparam=fan_temp3=75000
       dtparam=fan_temp3_speed=5
 customization:
+  # Reads through the SATA HAT were sometimes wrong. See barnes-c/homelab-issues#159.
+  extraKernelArgs:
+    - libata.force=noncq
   systemExtensions:
     officialExtensions:
       - siderolabs/iscsi-tools
