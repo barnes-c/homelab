@@ -5,8 +5,9 @@ overlay:
   image: siderolabs/sbc-raspberrypi
   options:
     # pciex1 and pcie-32bit-dma-pi5 bring up the SATA HAT, which holds EPHEMERAL.
-    # The fan header is GPIO45 and inverted: 255 is off, 0 is full speed. fan_temp0 is below any
-    # real SoC temperature, because cooling state 0 always drives the pin low.
+    # The fan header is GPIO45 and inverted: 0 is full speed. Software PWM can't hold the pin high,
+    # so the fan never stops: 255 runs louder than 180, the idle step. fan_temp0 is below any real
+    # SoC temperature, because cooling state 0 always drives the pin low.
     # One dtparam per line: the firmware truncates long config.txt lines.
     # See barnes-c/homelab-issues#8.
     configTxtAppend: |
@@ -18,11 +19,11 @@ overlay:
       dtoverlay=pwm-gpio-fan
       dtparam=fan_gpio=45
       dtparam=fan_temp0=10000
-      dtparam=fan_temp0_speed=255
+      dtparam=fan_temp0_speed=180
       dtparam=fan_temp1=50000
-      dtparam=fan_temp1_speed=180
+      dtparam=fan_temp1_speed=130
       dtparam=fan_temp2=60000
-      dtparam=fan_temp2_speed=130
+      dtparam=fan_temp2_speed=80
       dtparam=fan_temp3=67500
       dtparam=fan_temp3_speed=5
 customization:

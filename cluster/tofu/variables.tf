@@ -72,6 +72,8 @@ variable "nodes" {
     # Pi 5 / CM5 (RP1 MAC) only: turns off TX offloads on end0 and sets a BQL floor. See
     # barnes-c/homelab-issues#20 and barnes-c/homelab-issues#91.
     rp1_ethernet = optional(bool, false)
+
+    trim = optional(bool, true)
   }))
 
   default = {
@@ -87,6 +89,8 @@ variable "nodes" {
       longhorn_min_size  = "500GiB"
       longhorn_tags      = ["fast", "large", "bulk"]
       rp1_ethernet       = true
+      # A trim during boot damaged the page cache. See barnes-c/homelab-issues#159.
+      trim = false
     }
 
     # Samsung T7 500GB on USB, matched by model: the USB bridge reports a generic wwid.
