@@ -17,11 +17,12 @@ version changes). ArgoCD owns everything else. Nothing is owned by both.
 Both build paths must carry the same extensions (`iscsi-tools` for Longhorn, `util-linux-tools`);
 Talos cannot add extensions after provisioning.
 
-- **Pi 4B / CM5** — Image Factory. `cluster/tofu/schematics/*.yaml`, picked per node by name in
+- **All nodes** — Image Factory. `cluster/tofu/schematics/*.yaml`, picked per node by name in
   `var.nodes`. `tf output disk_images` gives SD image URLs. A schematic change only changes
   `machine.install.image`; the node picks it up at its next `talosctl upgrade`.
-- **Pi 5** — local imager build (`cluster/Makefile`: `gmake pi5-image pi5-installer`), because it
-  needs a custom kernel with the RP1 PWM fan driver (barnes-c/homelab-issues#8). Built from
+- **Pi 5 fallback** — local imager build (`cluster/Makefile`: `gmake pi5-image pi5-installer`) with a
+  custom kernel for the RP1 PWM fan driver, kept until the software-PWM fan in `schematics/pi5.yaml`
+  has proven itself (barnes-c/homelab-issues#8). Built from
   `~/Code/siderolabs/talos` and the kernel from `~/Code/siderolabs/pkgs` (branch
   `feat/pwm-rp1-fan-*`). Profiles pin extension images by tag.
 
