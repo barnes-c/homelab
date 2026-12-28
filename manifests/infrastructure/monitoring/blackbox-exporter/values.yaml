@@ -1,9 +1,5 @@
 fullnameOverride: blackbox-exporter
 
-podSecurityContext:
-  seccompProfile:
-    type: RuntimeDefault
-
 dnsPolicy: None
 dnsConfig:
   nameservers:

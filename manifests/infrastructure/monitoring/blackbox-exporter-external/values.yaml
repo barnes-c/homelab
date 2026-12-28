@@ -7,10 +7,6 @@ strategy:
   type: Recreate
   rollingUpdate: null
 
-podSecurityContext:
-  seccompProfile:
-    type: RuntimeDefault
-
 # Gluetun's resolver, so targets resolve to the public IP as they do for any outside client.
 dnsPolicy: None
 dnsConfig:
