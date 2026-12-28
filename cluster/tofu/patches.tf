@@ -63,9 +63,7 @@ locals {
   # BQL shrinks end0's TX limit to ~3 frames, so a missed TSTART blocks the queue until the 1 s
   # stall watchdog fires; a 64 KiB floor lets the next send release it. See barnes-c/homelab-issues#91.
   sysfs = {
-    for k, v in var.nodes : k => merge(
-      v.rp1_ethernet ? { "class.net.end0.queues.tx-0.byte_queue_limits.limit_min" = "65536" } : {},
-      v.sysfs,
-    )
+    for k, v in var.nodes : k =>
+    v.rp1_ethernet ? { "class.net.end0.queues.tx-0.byte_queue_limits.limit_min" = "65536" } : {}
   }
 }

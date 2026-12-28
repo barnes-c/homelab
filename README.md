@@ -13,7 +13,7 @@ Talos Linux cluster on Raspberry Pi hardware. OpenTofu bootstraps the cluster, A
 | cm5-cp-02 | Raspberry Pi CM5 8GB | Control plane |
 
 ```txt
-cluster/     Talos images (Makefile) and OpenTofu
+cluster/     Talos images and cluster (OpenTofu)
 apps/        ArgoCD Applications
 manifests/   manifests those Applications deploy
 ```
