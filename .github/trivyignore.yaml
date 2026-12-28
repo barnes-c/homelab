@@ -18,3 +18,15 @@ misconfigurations:
     statement: >-
       The ConfigMap is the ServiceAccount token allow-list; keys like external-secrets.* and
       sealed-secrets.* are ServiceAccount names and the values are reasons, not secrets.
+  - id: KSV-0012
+    paths:
+      - manifests/infrastructure/monitoring/geoip-db.yaml
+    statement: >-
+      Writes to a hostPath directory that the kubelet creates root-owned. All capabilities are
+      dropped and the root filesystem is read-only.
+  - id: KSV-0023
+    paths:
+      - manifests/infrastructure/monitoring/geoip-db.yaml
+    statement: >-
+      Fluent Bit runs on every node and reads the GeoIP database from this hostPath, so it survives
+      restarts and failed downloads.
