@@ -1,4 +1,4 @@
-# Kernel log from Talos (cluster/tofu/patches/kmsg-log.yaml). Not in the
+# Kernel log from Talos (cluster/patches/kmsg-log.yaml). Not in the
 # chart's Service because clusterIP is immutable there; the IP is in the static band.
 apiVersion: v1
 kind: Service

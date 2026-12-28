@@ -5,7 +5,7 @@ on:
   push:
     branches: [master]
     paths:
-      - cluster/tofu/**
+      - cluster/**
       - .github/workflows/opentofu.yaml
 
 permissions:
@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: cluster/tofu
+        working-directory: cluster
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -29,7 +29,7 @@ jobs:
       - id: changes
         uses: ./.github/actions/changes
         with:
-          pattern: ^(cluster/tofu/|\.github/(workflows/opentofu\.yaml|actions/changes/))
+          pattern: ^(cluster/|\.github/(workflows/opentofu\.yaml|actions/changes/))
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
         if: steps.changes.outputs.relevant == 'true'
       - if: steps.changes.outputs.relevant == 'true'
@@ -44,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: cluster/tofu/validate
+        working-directory: cluster/validate
     env:
       TF_VAR_state_passphrase: throwaway-ci-state
     steps:
@@ -54,7 +54,7 @@ jobs:
       - id: changes
         uses: ./.github/actions/changes
         with:
-          pattern: ^(cluster/tofu/|\.github/(workflows/opentofu\.yaml|actions/changes/))
+          pattern: ^(cluster/|\.github/(workflows/opentofu\.yaml|actions/changes/))
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
         if: steps.changes.outputs.relevant == 'true'
         with:

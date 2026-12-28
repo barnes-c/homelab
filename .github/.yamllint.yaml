@@ -2,7 +2,7 @@
 extends: default
 
 ignore: |
-  cluster/tofu/gateway-api/experimental-install.yaml
+  cluster/gateway-api/experimental-install.yaml
 
 rules:
   line-length:

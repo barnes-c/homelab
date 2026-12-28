@@ -9,8 +9,8 @@ set -euo pipefail
 #        scripts/gateway-api-crds.sh --update   download the required CRDs
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-CILIUM_TF="$ROOT/cluster/tofu/cilium.tf"
-CRDS="$ROOT/cluster/tofu/gateway-api/experimental-install.yaml"
+CILIUM_TF="$ROOT/cluster/cilium.tf"
+CRDS="$ROOT/cluster/gateway-api/experimental-install.yaml"
 
 cilium=$(awk '/resource "helm_release" "cilium"/,/^}/' "$CILIUM_TF" | sed -n 's/^ *version *= *"\(.*\)"$/\1/p')
 [ -n "$cilium" ] || { echo "error: no Cilium version found in $CILIUM_TF" >&2; exit 1; }
