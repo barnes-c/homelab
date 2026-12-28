@@ -1,6 +1,6 @@
 {
   "name": "fluent-bit",
   "repoURL": "https://fluent.github.io/helm-charts",
-  "chart": "fluent-bit",
-  "chartVersion": "0.59.1"
+  "chart": "fluent-bit-collector",
+  "chartVersion": "1.2.1"
 }

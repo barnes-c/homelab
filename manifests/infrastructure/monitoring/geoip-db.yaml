@@ -1,0 +1,66 @@
+# DB-IP City Lite (CC BY 4.0) for fluent-bit's geoip2 filters, in the hostPath that fluent-bit mounts.
+# fluent-bit reads the file at start, so a new month applies at its next restart.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: geoip-db
+  namespace: monitoring
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: geoip-db
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: geoip-db
+    spec:
+      automountServiceAccountToken: false
+      # The shell ignores SIGTERM as PID 1; the rename is atomic, so killing it is safe.
+      terminationGracePeriodSeconds: 1
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: geoip-db
+          image: docker.io/curlimages/curl:8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
+          command: [sh, -c]
+          args:
+            - |
+              db=/geoip/dbip-city-lite.mmdb
+              have=
+              while :; do
+                for m in $(date -u +%Y-%m) $(date -u -d @$(($(date +%s) - 32 * 86400)) +%Y-%m); do
+                  [ "$m" = "$have" ] && break
+                  if curl -fsSL --max-time 300 "https://download.db-ip.com/free/dbip-city-lite-$m.mmdb.gz" \
+                      | gunzip > "$db.new" && [ -s "$db.new" ]; then
+                    mv "$db.new" "$db"
+                    have=$m
+                    echo "DB-IP City Lite $m"
+                    break
+                  fi
+                done
+                rm -f "$db.new"
+                sleep 3600
+              done
+          # The hostPath directory is created root-owned.
+          securityContext:
+            runAsUser: 0
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 500m
+              memory: 64Mi
+          volumeMounts:
+            - name: geoip
+              mountPath: /geoip
+      volumes:
+        - name: geoip
+          hostPath:
+            path: /var/lib/fluent-bit-geoip
+            type: DirectoryOrCreate

@@ -1,3 +1,5 @@
+# The kmsg Service and the network policies select the pods by this name.
+nameOverride: fluent-bit
 fullnameOverride: fluent-bit
 
 resources:
@@ -9,61 +11,22 @@ resources:
     # The GeoIP database (~130 MB) is mmapped; its page cache counts against this limit.
     memory: 256Mi
 
-# DB-IP City Lite (CC BY 4.0) for the geoip2 filter. Cached on the node, so a failed download
-# at pod start keeps the previous month's database instead of stopping log shipping.
-initContainers:
-  - name: geoip-db
-    image: docker.io/curlimages/curl:8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
-    command: [sh, -c]
-    args:
-      - |
-        db=/geoip/dbip-city-lite.mmdb
-        for m in $(date -u +%Y-%m) $(date -u -d @$(($(date +%s) - 32 * 86400)) +%Y-%m); do
-          if curl -fsSL --max-time 300 "https://download.db-ip.com/free/dbip-city-lite-$m.mmdb.gz" \
-              | gunzip > "$db.new" && [ -s "$db.new" ]; then
-            mv "$db.new" "$db"
-            echo "DB-IP City Lite $m"
-            exit 0
-          fi
-        done
-        rm -f "$db.new"
-        if [ -s "$db" ]; then echo "download failed, keeping cached database"; exit 0; fi
-        echo "download failed and no cached database"
-        exit 1
-    # The hostPath directory is created root-owned; fluent-bit itself already runs as root.
-    securityContext:
-      runAsUser: 0
-      readOnlyRootFilesystem: true
-      allowPrivilegeEscalation: false
-      capabilities:
-        drop: [ALL]
-    resources:
-      requests:
-        cpu: 10m
-        memory: 16Mi
-      limits:
-        cpu: 500m
-        memory: 64Mi
-    volumeMounts:
-      - name: geoip
-        mountPath: /geoip
+# Without this the chart drops `db` from the inputs.
+storage:
+  enabled: true
+  hostPath: /var/lib/fluent-bit
 
+# Filled by the DaemonSet geoip-db.
 extraVolumes:
   - name: geoip
     hostPath:
       path: /var/lib/fluent-bit-geoip
-      type: DirectoryOrCreate
-  - name: state
-    hostPath:
-      path: /var/lib/fluent-bit
       type: DirectoryOrCreate
 
 extraVolumeMounts:
   - name: geoip
     mountPath: /geoip
     readOnly: true
-  - name: state
-    mountPath: /state
 
 env:
   - name: NODE_NAME
@@ -121,210 +84,193 @@ luaScripts:
     end
 
 config:
-  customParsers: |
-    [PARSER]
-        Name    talos_json
-        Format  json
+  service:
+    flush: 1
+    health_check: true
 
-  inputs: |
-    [INPUT]
-        Name              tail
-        Tag               kube.*
-        Path              /var/log/containers/*.log
+  parsers:
+    - name: talos_json
+      format: json
+
+  pipeline:
+    inputs:
+      - name: tail
+        tag: kube.*
+        path: /var/log/containers/*.log
         # trivy-operator scan jobs print their whole report to stdout; the operator stores it as
         # a CRD anyway.
-        Exclude_Path      /var/log/containers/scan-*_trivy-system_*.log
-        multiline.parser  docker, cri
-        Mem_Buf_Limit     5MB
-        Skip_Long_Lines   On
-        Refresh_Interval  10
+        exclude_path: /var/log/containers/scan-*_trivy-system_*.log
+        multiline.parser: docker, cri
+        mem_buf_limit: 5MB
+        skip_long_lines: true
+        refresh_interval: 10
 
-    # Talos service logs (etcd, kubelet, ...). The kernel log comes from the kmsg input; auditd is
-    # only SELinux noise.
-    [INPUT]
-        Name              tail
-        Tag               talosfile
-        Path              /var/log/*.log
-        Exclude_Path      /var/log/kernel.log,/var/log/auditd.log
-        Key               raw
-        Path_Key          file
-        DB                /state/talos.db
-        Mem_Buf_Limit     5MB
-        Skip_Long_Lines   On
-        Refresh_Interval  10
+      # Talos service logs (etcd, kubelet, ...). The kernel log comes from the kmsg input; auditd is
+      # only SELinux noise.
+      - name: tail
+        tag: talosfile
+        path: /var/log/*.log
+        exclude_path: /var/log/kernel.log,/var/log/auditd.log
+        key: raw
+        path_key: file
+        db: ${STORAGE_PATH}/talos.db
+        mem_buf_limit: 5MB
+        skip_long_lines: true
+        refresh_interval: 10
 
-    # Kernel log as JSON lines from Talos, via the node-local Service fluent-bit-kmsg.
-    [INPUT]
-        Name           tcp
-        Tag            kmsg
-        Listen         0.0.0.0
-        Port           6050
-        Format         json
-        Mem_Buf_Limit  5MB
+      # Kernel log as JSON lines from Talos, via the node-local Service fluent-bit-kmsg.
+      - name: tcp
+        tag: kmsg
+        listen: 0.0.0.0
+        port: 6050
+        format: json
+        mem_buf_limit: 5MB
 
-  filters: |
-    [FILTER]
-        Name                kubernetes
-        Match               kube.*
-        Kube_URL            https://kubernetes.default.svc:443
-        Kube_CA_File        /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
-        Kube_Token_File     /var/run/secrets/kubernetes.io/serviceaccount/token
-        Merge_Log           On
-        Keep_Log            Off
-        K8S-Logging.Parser  On
-        K8S-Logging.Exclude On
+    filters:
+      - name: kubernetes
+        match: kube.*
+        kube_url: https://kubernetes.default.svc:443
+        kube_ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+        kube_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+        merge_log: true
+        keep_log: false
+        k8s-logging.parser: true
+        k8s-logging.exclude: true
         # The 32k default is smaller than the cilium-agent pod object; metadata lookup fails.
-        Buffer_Size         256k
+        buffer_size: 256k
 
-    # NestJS apps (Immich) log info as "log", which Loki's level detection doesn't know.
-    [FILTER]
-        Name       modify
-        Match      kube.*
-        Condition  Key_Value_Equals level log
-        Set        level info
+      # NestJS apps (Immich) log info as "log", which Loki's level detection doesn't know.
+      - name: modify
+        match: kube.*
+        condition: Key_value_equals level log
+        set: level info
 
-    # Servarr apps (Sonarr, Radarr, Prowlarr) log CLEF, which keeps the level in "@l".
-    [FILTER]
-        Name    modify
-        Match   kube.*
-        Rename  @l level
+      # Servarr apps (Sonarr, Radarr, Prowlarr) log CLEF, which keeps the level in "@l".
+      - name: modify
+        match: kube.*
+        rename: "@l level"
 
-    # klog lines (I1023 ...) carry their severity in the prefix. Without a level field Loki
-    # guesses from keywords, so an info line containing "error=" shows up as an error.
-    [FILTER]
-        Name       modify
-        Match      kube.*
-        Condition  Key_does_not_exist level
-        Condition  Key_value_matches log ^I\d{4}
-        Set        level info
+      # klog lines (I1023 ...) carry their severity in the prefix. Without a level field Loki
+      # guesses from keywords, so an info line containing "error=" shows up as an error.
+      - name: modify
+        match: kube.*
+        condition:
+          - Key_does_not_exist level
+          - Key_value_matches log ^I\d{4}
+        set: level info
 
-    [FILTER]
-        Name       modify
-        Match      kube.*
-        Condition  Key_does_not_exist level
-        Condition  Key_value_matches log ^W\d{4}
-        Set        level warning
+      - name: modify
+        match: kube.*
+        condition:
+          - Key_does_not_exist level
+          - Key_value_matches log ^W\d{4}
+        set: level warning
 
-    [FILTER]
-        Name       modify
-        Match      kube.*
-        Condition  Key_does_not_exist level
-        Condition  Key_value_matches log ^E\d{4}
-        Set        level error
+      - name: modify
+        match: kube.*
+        condition:
+          - Key_does_not_exist level
+          - Key_value_matches log ^E\d{4}
+        set: level error
 
-    [FILTER]
-        Name       modify
-        Match      kube.*
-        Condition  Key_does_not_exist level
-        Condition  Key_value_matches log ^F\d{4}
-        Set        level fatal
+      - name: modify
+        match: kube.*
+        condition:
+          - Key_does_not_exist level
+          - Key_value_matches log ^F\d{4}
+        set: level fatal
 
-    # Kubernetes JSON logging (--logging-format=json: cert-manager, snapshot-controller) has no
-    # level field: info records carry a verbosity "v", error records don't.
-    [FILTER]
-        Name       modify
-        Match      kube.*
-        Condition  Key_does_not_exist level
-        Condition  Key_exists ts
-        Condition  Key_exists caller
-        Condition  Key_exists v
-        Set        level info
+      # Kubernetes JSON logging (--logging-format=json: cert-manager, snapshot-controller) has no
+      # level field: info records carry a verbosity "v", error records don't.
+      - name: modify
+        match: kube.*
+        condition:
+          - Key_does_not_exist level
+          - Key_exists ts
+          - Key_exists caller
+          - Key_exists v
+        set: level info
 
-    [FILTER]
-        Name       modify
-        Match      kube.*
-        Condition  Key_does_not_exist level
-        Condition  Key_exists ts
-        Condition  Key_exists caller
-        Set        level error
+      - name: modify
+        match: kube.*
+        condition:
+          - Key_does_not_exist level
+          - Key_exists ts
+          - Key_exists caller
+        set: level error
 
-    # Gateway access logs (CiliumGatewayClassConfig `gateway/access-logs`). Records without a
-    # public client_ip get nulls; the filter only adds fields.
-    [FILTER]
-        Name        geoip2
-        Match       kube.var.log.containers.cilium-envoy-*_kube-system_cilium-envoy-*
-        Database    /geoip/dbip-city-lite.mmdb
-        Lookup_key  client_ip
-        Record      geo_country_code client_ip %{country.iso_code}
-        Record      geo_country      client_ip %{country.names.en}
-        Record      geo_city         client_ip %{city.names.en}
-        Record      geo_lat          client_ip %{location.latitude}
-        Record      geo_lon          client_ip %{location.longitude}
+      # Gateway access logs (CiliumGatewayClassConfig `gateway/access-logs`). Records without a
+      # public client_ip get nulls; the filter only adds fields.
+      - name: geoip2
+        match: kube.var.log.containers.cilium-envoy-*_kube-system_cilium-envoy-*
+        database: /geoip/dbip-city-lite.mmdb
+        lookup_key: client_ip
+        record:
+          - geo_country_code client_ip %{country.iso_code}
+          - geo_country client_ip %{country.names.en}
+          - geo_city client_ip %{city.names.en}
+          - geo_lat client_ip %{location.latitude}
+          - geo_lon client_ip %{location.longitude}
 
-    # Authentik event logs, for the location in the akadmin login alert.
-    [FILTER]
-        Name        geoip2
-        Match       kube.var.log.containers.*_authentik_server-*
-        Database    /geoip/dbip-city-lite.mmdb
-        Lookup_key  client_ip
-        Record      geo_country      client_ip %{country.names.en}
-        Record      geo_city         client_ip %{city.names.en}
+      # Authentik event logs, for the location in the akadmin login alert.
+      - name: geoip2
+        match: kube.var.log.containers.*_authentik_server-*
+        database: /geoip/dbip-city-lite.mmdb
+        lookup_key: client_ip
+        record:
+          - geo_country client_ip %{country.names.en}
+          - geo_city client_ip %{city.names.en}
 
-    [FILTER]
-        Name    lua
-        Match   talosfile
-        script  /fluent-bit/scripts/talos.lua
-        call    parse
+      - name: lua
+        match: talosfile
+        script: /fluent-bit/scripts/talos.lua
+        call: parse
 
-    [FILTER]
-        Name          parser
-        Match         talosfile
-        Key_Name      json
-        Parser        talos_json
-        Reserve_Data  On
+      - name: parser
+        match: talosfile
+        key_name: json
+        parser: talos_json
+        reserve_data: true
 
-    [FILTER]
-        Name         modify
-        Match        talosfile
-        Hard_rename  talos_service service
+      - name: modify
+        match: talosfile
+        hard_rename: talos_service service
         # syslogd
-        Rename       content msg
-        Set          node ${NODE_NAME}
+        rename: content msg
+        set: node ${NODE_NAME}
 
-    [FILTER]
-        Name    record_modifier
-        Match   kmsg
-        Record  node ${NODE_NAME}
+      - name: record_modifier
+        match: kmsg
+        record: node ${NODE_NAME}
 
-    [FILTER]
-        Name  modify
-        Match kmsg
-        Copy  talos-level level
+      - name: modify
+        match: kmsg
+        copy: talos-level level
 
-  outputs: |
-    [OUTPUT]
-        Name                 loki
-        Match                kube.*
-        Host                 loki.monitoring.svc.cluster.local
-        Port                 3100
-        Labels               job=fluent-bit
-        Label_Map_Path       /fluent-bit/etc/conf/loki-labels.json
-        Remove_Keys          kubernetes,stream,_p,time
+    outputs:
+      - name: loki
+        match: kube.*
+        host: loki.monitoring.svc.cluster.local
+        port: 3100
+        labels: >-
+          job=fluent-bit,
+          namespace=$kubernetes['namespace_name'],
+          pod=$kubernetes['pod_name'],
+          container=$kubernetes['container_name'],
+          node=$kubernetes['host'],
+          app=$kubernetes['labels']['app.kubernetes.io/name']
+        remove_keys: kubernetes,stream,_p,time
 
-    [OUTPUT]
-        Name        loki
-        Match       talosfile
-        Host        loki.monitoring.svc.cluster.local
-        Port        3100
-        Labels      job=talos-service
-        Label_Keys  $node,$service
+      - name: loki
+        match: talosfile
+        host: loki.monitoring.svc.cluster.local
+        port: 3100
+        labels: job=talos-service
+        label_keys: $node,$service
 
-    [OUTPUT]
-        Name        loki
-        Match       kmsg
-        Host        loki.monitoring.svc.cluster.local
-        Port        3100
-        Labels      job=talos-kernel
-        Label_Keys  $node
-
-  extraFiles:
-    loki-labels.json: |
-      {
-        "kubernetes": {
-          "namespace_name": "namespace",
-          "pod_name": "pod",
-          "container_name": "container",
-          "host": "node",
-          "labels": {"app.kubernetes.io/name": "app"}
-        }
-      }
+      - name: loki
+        match: kmsg
+        host: loki.monitoring.svc.cluster.local
+        port: 3100
+        labels: job=talos-kernel
+        label_keys: $node
