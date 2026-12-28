@@ -81,19 +81,12 @@ variable "nodes" {
     "pi5-cp-01" = {
       ip                 = "192.168.1.11"
       role               = "controlplane"
-      install_image      = "ghcr.io/barnes-c/talos/installer:v1.15.0-pwmfan"
+      schematic          = "pi5"
       data_disk          = "disk.dev_path == '/dev/md127'"
       ephemeral_max_size = "300GiB"
       longhorn_min_size  = "500GiB"
       longhorn_tags      = ["fast", "large", "bulk"]
       rp1_ethernet       = true
-
-      # Fan PWM enabled at 0% rather than disabled: on disable the rp1-pwm driver drops the
-      # inverted polarity and the fan runs flat out. hwmon2 is fixed by driver probe order.
-      # See barnes-c/homelab-issues#8.
-      sysfs = {
-        "devices.platform.cooling_fan.hwmon.hwmon2.pwm1_enable" = "2"
-      }
     }
 
     # Samsung T7 500GB on USB, matched by model: the USB bridge reports a generic wwid.
