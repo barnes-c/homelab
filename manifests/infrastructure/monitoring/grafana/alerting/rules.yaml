@@ -574,6 +574,74 @@ alerting:
               description: >-
                 The process may be up with only its metrics endpoint failing; check the target's
                 lastError on Prometheus' /targets page.
+          - uid: container-restart-loop
+            title: Container keeps restarting
+            condition: B
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: A
+                  instant: true
+                  expr: >-
+                    sum by (namespace, pod, container) (increase(kube_pod_container_status_restarts_total[1h]))
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  refId: B
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator:
+                        type: gt
+                        params: [3]
+            noDataState: OK
+            execErrState: Error
+            for: 0m
+            labels:
+              severity: warning
+            annotations:
+              summary: A container restarted more than 3 times in an hour
+              description: >-
+                kubectl -n <namespace> describe the pod for the last exit reason: failing liveness
+                probe, OOMKilled or a crash.
+          - uid: argocd-app-unhealthy
+            title: Argo CD app out of sync or unhealthy
+            condition: B
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: A
+                  instant: true
+                  expr: >-
+                    max by (name) (argocd_app_info{health_status!="Healthy"} or argocd_app_info{sync_status!="Synced"})
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  refId: B
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator:
+                        type: gt
+                        params: [0]
+            noDataState: OK
+            execErrState: Error
+            for: 30m
+            labels:
+              severity: warning
+            annotations:
+              summary: An Argo CD Application has not been Synced and Healthy for 30 minutes
+              description: >-
+                Every app syncs itself, so a merged change failed to apply or its workload does not come up. See
+                the app on argo.barnes.biz.
       - orgId: 1
         name: cilium
         folder: Alerts
@@ -730,6 +798,225 @@ alerting:
               description: >-
                 Replace the disk while the other RAID member is healthy. All attributes:
                 talosctl -n 192.168.1.11 get smart -o yaml. Logged every 30 minutes by the disk-smart CronJob.
+      - orgId: 1
+        name: nodes
+        folder: Alerts
+        interval: 1m
+        rules:
+          # No data means kube-state-metrics is gone, so nothing reports node state.
+          - uid: node-not-ready
+            title: Node not ready
+            condition: B
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: A
+                  instant: true
+                  expr: >-
+                    min by (node) (kube_node_status_condition{condition="Ready",status="true"})
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  refId: B
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator:
+                        type: lt
+                        params: [1]
+            noDataState: Alerting
+            execErrState: Error
+            for: 10m
+            labels:
+              severity: critical
+            annotations:
+              summary: A node has not been Ready for 10 minutes
+              description: >-
+                A reboot or Talos upgrade takes less than that. Check the node with talosctl dmesg and talosctl service
+                kubelet, then its power and network.
+          # The driver clears a sticky bit on each read, so this is the share of samples with a dip.
+          - uid: node-undervoltage
+            title: Raspberry Pi under-voltage
+            condition: B
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: A
+                  instant: true
+                  expr: >-
+                    max by (node) (avg_over_time(
+                    (node_hwmon_in_lcrit_alarm_volts{chip=~".*raspberrypi_hwmon"} > bool 0)[1h:1m]))
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  refId: B
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator:
+                        type: gt
+                        params: [0.1]
+            noDataState: OK
+            execErrState: Error
+            for: 0m
+            labels:
+              severity: warning
+            annotations:
+              summary: A Pi reported under-voltage in more than 10% of the last hour
+              description: >-
+                Low voltage throttles the SoC and can corrupt writes. Check the power supply, the cable and what the
+                board powers. Context: barnes-c/homelab-issues#134.
+          - uid: node-filesystem-full
+            title: Node filesystem almost full
+            condition: B
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: A
+                  instant: true
+                  expr: >-
+                    100 * max by (node, mountpoint) (1 -
+                    node_filesystem_avail_bytes{fstype=~"xfs|ext4|vfat"}
+                    / node_filesystem_size_bytes{fstype=~"xfs|ext4|vfat"})
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  refId: B
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator:
+                        type: gt
+                        params: [85]
+            noDataState: OK
+            execErrState: Error
+            for: 30m
+            labels:
+              severity: warning
+            annotations:
+              summary: A node filesystem has been over 85% full for 30 minutes
+              description: >-
+                On /var, the kubelet deletes unused images at 85% and evicts pods soon after, so images are not what
+                fills it. /var/mnt/longhorn holds the volume replicas.
+      - orgId: 1
+        name: volumes
+        folder: Alerts
+        interval: 1m
+        rules:
+          # Prometheus fills its volume to about 88% by design (retentionSize).
+          - uid: pvc-almost-full
+            title: Volume almost full
+            condition: B
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: A
+                  instant: true
+                  expr: >-
+                    100 * max by (namespace, persistentvolumeclaim)
+                    (kubelet_volume_stats_used_bytes / kubelet_volume_stats_capacity_bytes)
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  refId: B
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator:
+                        type: gt
+                        params: [90]
+            noDataState: OK
+            execErrState: Error
+            for: 30m
+            labels:
+              severity: warning
+            annotations:
+              summary: A PersistentVolumeClaim has been over 90% full for 30 minutes
+              description: >-
+                Raise its storage request; the Longhorn StorageClasses allow expansion.
+          - uid: longhorn-volume-degraded
+            title: Longhorn volume degraded
+            condition: B
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: A
+                  instant: true
+                  expr: >-
+                    max by (pvc_namespace, pvc) (longhorn_volume_robustness{state="degraded"})
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  refId: B
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator:
+                        type: gt
+                        params: [0]
+            noDataState: OK
+            execErrState: Error
+            for: 1h
+            labels:
+              severity: warning
+            annotations:
+              summary: A Longhorn volume has been missing a replica for 1 hour
+              description: >-
+                One more disk or node failure can lose its data. Check that its nodes are up and that the replica is
+                rebuilding or can be scheduled.
+          - uid: longhorn-volume-faulted
+            title: Longhorn volume faulted
+            condition: B
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: A
+                  instant: true
+                  expr: >-
+                    max by (pvc_namespace, pvc) (longhorn_volume_robustness{state="faulted"})
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  refId: B
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator:
+                        type: gt
+                        params: [0]
+            noDataState: OK
+            execErrState: Error
+            for: 5m
+            labels:
+              severity: critical
+            annotations:
+              summary: A Longhorn volume has no working replica
+              description: >-
+                The app using it is down. Do not delete replicas: the data may still be on a node that is offline.
       - orgId: 1
         name: etcd
         folder: Alerts
