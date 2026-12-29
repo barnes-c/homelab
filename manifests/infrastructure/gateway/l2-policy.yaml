@@ -4,3 +4,24 @@ metadata:
   name: default
 spec:
   loadBalancerIPs: true
+  serviceSelector:
+    matchExpressions:
+      - key: io.cilium.gateway/owning-gateway
+        operator: NotIn
+        values: [public]
+---
+# The announcing node's Envoy carries all public traffic. See barnes-c/homelab-issues#153.
+apiVersion: cilium.io/v2alpha1
+kind: CiliumL2AnnouncementPolicy
+metadata:
+  name: public-gateway
+spec:
+  loadBalancerIPs: true
+  serviceSelector:
+    matchLabels:
+      io.cilium.gateway/owning-gateway: public
+  nodeSelector:
+    matchExpressions:
+      - key: kubernetes.io/hostname
+        operator: NotIn
+        values: [pi4-wk-01]
