@@ -52,7 +52,7 @@ server:
               cpu: 500m
               memory: 2Gi
             limits:
-              cpu: 3000m
+              cpu: 1500m
               memory: 6Gi
   persistence:
     immich-config:
@@ -101,7 +101,7 @@ machine-learning:
               cpu: 500m
               memory: 1Gi
             limits:
-              cpu: 4000m
+              cpu: 1500m
               memory: 8Gi
 
 valkey:
