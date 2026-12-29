@@ -99,7 +99,17 @@
                 "longhorn"
             ],
             "groupName": "longhorn",
-            "separateMultipleMinor": true
+            "separateMultipleMinor": true,
+            "automerge": false
+        },
+        {
+            "description": "Only validates this config in CI and releases several times a day, so once a week is enough.",
+            "matchPackageNames": [
+                "ghcr.io/renovatebot/renovate"
+            ],
+            "schedule": [
+                "* 0-5 * * 1"
+            ]
         },
         {
             "description": "Headscale must be upgraded one minor at a time, with a database backup before each: https://headscale.net/stable/setup/upgrade/. semver, because docker versioning reads -beta.1 as a variant and never offers the stable release.",
