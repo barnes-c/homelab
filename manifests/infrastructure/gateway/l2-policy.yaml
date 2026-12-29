@@ -23,5 +23,5 @@ spec:
   nodeSelector:
     matchExpressions:
       - key: kubernetes.io/hostname
-        operator: In
-        values: [cm5-cp-01, cm5-cp-02]
+        operator: NotIn
+        values: [pi4-wk-01]
