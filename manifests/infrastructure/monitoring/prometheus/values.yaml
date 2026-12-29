@@ -44,6 +44,12 @@ prometheus-pushgateway:
 
 # Labels that change on every chart or image bump split a series in two.
 scrapeConfigs:
+  # No dashboard or alert uses these histograms. See barnes-c/homelab-issues#145.
+  kubernetes-api-servers:
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        action: drop
+        regex: (apiserver|etcd)_.*_bucket
   kubernetes-service-endpoints:
     # Endpoint discovery also targets container ports the Service doesn't list; keep only listed ones.
     pre_relabel_configs: |
