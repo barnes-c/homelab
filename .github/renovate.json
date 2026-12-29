@@ -99,7 +99,8 @@
                 "longhorn"
             ],
             "groupName": "longhorn",
-            "separateMultipleMinor": true
+            "separateMultipleMinor": true,
+            "automerge": false
         },
         {
             "description": "Only validates this config in CI and releases several times a day, so once a week is enough.",
