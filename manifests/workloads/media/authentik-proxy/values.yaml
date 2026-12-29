@@ -21,16 +21,20 @@ controllers:
             enabled: true
             custom: true
             spec:
-              exec:
-                command: ["/authentik", "healthcheck", "proxy"]
+              httpGet:
+                path: /outpost.goauthentik.io/ping
+                port: 9000
               periodSeconds: 10
+              timeoutSeconds: 5
           readiness:
             enabled: true
             custom: true
             spec:
-              exec:
-                command: ["/authentik", "healthcheck", "proxy"]
+              httpGet:
+                path: /outpost.goauthentik.io/ping
+                port: 9000
               periodSeconds: 10
+              timeoutSeconds: 5
         resources:
           requests:
             cpu: 40m
