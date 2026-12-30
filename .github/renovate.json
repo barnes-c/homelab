@@ -140,6 +140,17 @@
             "enabled": false
         },
         {
+            "description": "Renovate looks up required_version as hashicorp/terraform.",
+            "matchManagers": [
+                "terraform"
+            ],
+            "matchDepTypes": [
+                "required_version"
+            ],
+            "overrideDepName": "opentofu",
+            "overridePackageName": "opentofu/opentofu"
+        },
+        {
             "description": "Tofu-managed (Cilium, Talos provider): only applied by a manual tofu apply, so an automerged bump would land silently with the next unrelated apply. Not argo-cd: tofu ignores its version after the first install.",
             "matchFileNames": [
                 "cluster/**"
