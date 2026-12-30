@@ -91,15 +91,14 @@ both secrets (Keychain items `homelab-tofu-gitlab-token`, `homelab-tofu-state-pa
 
 ## Skills
 
-Repeatable agent tasks live in `.agents/skills/<name>/SKILL.md`. Claude Code only reads `.claude/skills`,
-which is a symlink to it. Cloud runs have no LAN access and only reach the GitHub API of attached repos,
-over REST.
+`cluster-review` (problems in the cluster in the last 24 hours) and `upgrade-review` (what recent Renovate
+upgrades mean for this repo) live in the dotfiles, under `claude/skills/`. For upgrade reviews:
 
-- `renovate-review`: what the upgrades of the last week mean for this repo. Prints a report; with
-  `publish` it opens an issue in `barnes-c/homelab-issues`, with `fix` it opens PRs for findings it is
-  sure about, on the workstation only. Works in cloud runs.
-
-`cluster-review` needs the LAN, so it lives in the dotfiles (`claude/skills/cluster-review`).
+- A merged PR in `cluster/` is only live after a manual `tofu apply`; list it as "check that it was applied".
+- Skip `ghcr.io/renovatebot/renovate` (only validates config in CI) and `ghcr.io/barnes-c/*` (own images),
+  unless their PR is open and failing checks.
+- Leave migrations and storage, node or Talos changes to the user.
+- Findings worth an issue go to `barnes-c/homelab-issues`, never to this repo.
 
 ## Agent pull requests
 

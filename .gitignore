@@ -12,7 +12,4 @@ terraform.tfstate.*.backup
 # generated
 images/
 
-# Only the symlink to .agents/skills is shared; the rest of .claude is local.
-!.claude/
-.claude/*
-!.claude/skills
+.claude/
