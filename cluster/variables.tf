@@ -138,6 +138,7 @@ variable "state_passphrase" {
   description = "Encrypts state and plan files; from TF_VAR_state_passphrase, never in git"
   type        = string
   sensitive   = true
+  ephemeral   = true
 }
 
 variable "talos_image_version" {
