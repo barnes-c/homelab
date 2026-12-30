@@ -96,11 +96,10 @@ which is a symlink to it. Cloud runs have no LAN access and only reach the GitHu
 over REST.
 
 - `renovate-review`: what the upgrades of the last week mean for this repo. Prints a report; with
-  `publish` it opens an issue in `barnes-c/homelab-issues`. Works in cloud runs.
-- `cluster-review`: problems in the cluster in the last 24 hours. Files or updates one issue per
-  problem; `dry-run` only prints them. Needs the LAN.
+  `publish` it opens an issue in `barnes-c/homelab-issues`, with `fix` it opens PRs for findings it is
+  sure about, on the workstation only. Works in cloud runs.
 
-With `fix`, both also open PRs for findings they are sure about, on the workstation only.
+`cluster-review` needs the LAN, so it lives in the dotfiles (`claude/skills/cluster-review`).
 
 ## Agent pull requests
 
