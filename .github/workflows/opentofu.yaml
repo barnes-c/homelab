@@ -32,6 +32,8 @@ jobs:
           pattern: ^(cluster/|\.github/(workflows/opentofu\.yaml|actions/changes/))
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
         if: steps.changes.outputs.relevant == 'true'
+        with:
+          tofu_version: 1.13.14
       - if: steps.changes.outputs.relevant == 'true'
         run: tofu fmt -check -recursive
       - if: steps.changes.outputs.relevant == 'true'
@@ -58,6 +60,7 @@ jobs:
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
         if: steps.changes.outputs.relevant == 'true'
         with:
+          tofu_version: 1.13.14
           tofu_wrapper: false
       - if: steps.changes.outputs.relevant == 'true'
         run: tofu init -input=false -lockfile=readonly
