@@ -151,6 +151,13 @@
             "overridePackageName": "opentofu/opentofu"
         },
         {
+            "description": "required_version must allow the version CI installs; one PR updates both.",
+            "matchDepNames": [
+                "opentofu"
+            ],
+            "groupName": "opentofu"
+        },
+        {
             "description": "Tofu-managed (Cilium, Talos provider): only applied by a manual tofu apply, so an automerged bump would land silently with the next unrelated apply. Not argo-cd: tofu ignores its version after the first install.",
             "matchFileNames": [
                 "cluster/**"
