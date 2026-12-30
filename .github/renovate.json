@@ -69,6 +69,16 @@
             ]
         },
         {
+            "description": "The chart version is set in the Application and in the first install by OpenTofu; one PR updates both.",
+            "matchFileNames": [
+                "cluster/argocd.tf"
+            ],
+            "matchDepNames": [
+                "argo-cd"
+            ],
+            "groupName": "argocd-apps"
+        },
+        {
             "description": "authentik rejects migrations that skip a release, so it must be upgraded one minor at a time and never grouped with the other argocd apps.",
             "matchManagers": [
                 "argocd"
@@ -130,9 +140,12 @@
             "enabled": false
         },
         {
-            "description": "Tofu-managed (Cilium, Talos provider): only applied by a manual tofu apply, so an automerged bump would land silently with the next unrelated apply.",
+            "description": "Tofu-managed (Cilium, Talos provider): only applied by a manual tofu apply, so an automerged bump would land silently with the next unrelated apply. Not argo-cd: tofu ignores its version after the first install.",
             "matchFileNames": [
                 "cluster/**"
+            ],
+            "matchDepNames": [
+                "!argo-cd"
             ],
             "automerge": false
         }
