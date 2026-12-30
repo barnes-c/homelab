@@ -49,7 +49,8 @@ resource "talos_machine" "node" {
   }
 
   lifecycle {
-    ignore_changes = [image]
+    ignore_changes  = [image]
+    prevent_destroy = !var.allow_node_reset
   }
 }
 

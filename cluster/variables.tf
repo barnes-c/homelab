@@ -1,3 +1,9 @@
+variable "allow_node_reset" {
+  description = "Allow plans that destroy a node, which resets it. Set TF_VAR_allow_node_reset=true for one run"
+  type        = bool
+  default     = false
+}
+
 variable "apps_path" {
   description = "Path within the repo containing Application manifests"
   type        = string
