@@ -132,18 +132,27 @@
       <h2>Comments (blog)</h2>
       <p>
         Comments use a self-hosted
-        <a href="https://remark42.com">remark42</a>. This only applies if you
-        comment. You sign in anonymously with a name of your choice. Stored are
-        that name, a user ID, your comments and votes, and a keyed hash of your
-        IP address (not the address itself).
+        <a href="https://remark42.com">remark42</a>. If you comment, you sign in
+        anonymously with a name of your choice. Stored are that name, a user ID,
+        your comments and votes, and a keyed hash of your IP address (not the
+        address itself).
       </p>
       <p>
-        Signing in sets two cookies: <code>JWT</code> keeps you signed in, for
-        up to 200 hours, and <code>XSRF-TOKEN</code> protects against forged
-        requests. Both are needed for commenting to work. Comments are public
-        and stay until you ask me to delete them. Legal basis: your consent by
-        posting (Art. 6(1)(a) GDPR), which you can withdraw at any time by
-        asking for deletion.
+        When you open a post, even without signing in, remark42 saves the
+        post's address and the time of its newest comment in your browser's
+        local storage, for up to 500 posts. It uses this to highlight new
+        comments on your next visit. It also saves comments you have typed but
+        not sent, and display settings you change. This data stays in your
+        browser until you clear it there.
+      </p>
+      <p>
+        Signing in sets two cookies: <code>JWT</code> keeps you signed in, and
+        <code>XSRF-TOKEN</code> protects against forged requests. They last
+        until you close your browser, or up to 200 hours if you tick
+        &ldquo;Stay signed in on this device&rdquo;. Both are needed for
+        commenting to work. Comments are public and stay until you ask me to
+        delete them. Legal basis: your consent by posting (Art. 6(1)(a) GDPR),
+        which you can withdraw at any time by asking for deletion.
       </p>
 
       <h2>Links to other sites</h2>
@@ -168,6 +177,6 @@
         supervisory authority.
       </p>
     </main>
-    <footer>Last updated: 2026-12-13 · <a href="/">barnes.biz</a></footer>
+    <footer>Last updated: 2027-01-01 · <a href="/">barnes.biz</a></footer>
   </body>
 </html>
